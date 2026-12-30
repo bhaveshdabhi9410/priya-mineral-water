@@ -97,10 +97,10 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <h1 id="header-plant-title" onclick="switchTab('daily')" class="cursor-pointer text-base sm:text-xl font-extrabold tracking-tight truncate">Priya Mineral Water</h1>
-                            <button type="button" onclick="forceSyncNow()" title="Tap to Sync Now" id="live-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-white/20 transition cursor-pointer">
+                            <span id="live-sync-badge" onclick="forceReconnectCloud()" title="Click to test/reconnect Live Sync" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
                                 <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
                                 <span id="sync-badge-text">Connecting...</span>
-                            </button>
+                            </span>
                         </div>
                         <p id="current-view-subtitle" class="text-[11px] text-sky-200 font-medium truncate">📝 Daily Entry (રોજની એન્ટ્રી)</p>
                     </div>
@@ -882,35 +882,30 @@
 
                 <!-- Summary KPI Cards for Selected Period -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <!-- 1. Total Aavak (Cash Sale + Bill Jama) -->
                     <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
                         <p class="text-[11px] font-bold uppercase text-emerald-800">1. Total Aavak (કુલ રોકડ + બિલ જમા આવક)</p>
                         <p id="hisab-period-income" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0.00</p>
                         <p id="hisab-income-breakdown" class="text-[11px] text-emerald-800/80 mt-1">Cash Sale: ₹0 | Bill Jama: ₹0</p>
                     </div>
 
-                    <!-- 2. Billing Generated & Pending Payment (Baki) -->
                     <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
                         <p class="text-[11px] font-bold uppercase text-amber-900">2. Billing & Pending Payment (બાકી લેણું)</p>
                         <p id="hisab-period-pending" class="text-2xl font-extrabold text-amber-700 mt-1">₹0.00</p>
                         <p id="hisab-billing-breakdown" class="text-[11px] text-amber-900/80 mt-1">Period Billed: ₹0 | Total Market Baki: ₹0</p>
                     </div>
 
-                    <!-- 3. Maintenance / Plant Kharcho -->
                     <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
                         <p class="text-[11px] font-bold uppercase text-rose-800">3. Maintenance & Kharcho (કુલ ખર્ચ)</p>
                         <p id="hisab-period-expense" class="text-2xl font-extrabold text-rose-700 mt-1">₹0.00</p>
                         <p class="text-[11px] text-rose-800/80 mt-1">Salary, Diesel, RO Filter & Plant Expense</p>
                     </div>
 
-                    <!-- 4. Period Net Profit (Aavak - Kharcho) -->
                     <div class="bg-gradient-to-br from-sky-800 to-indigo-900 text-white rounded-2xl p-4 shadow-md">
                         <p id="hisab-net-label" class="text-[11px] font-bold uppercase text-sky-200">4. Period Net Profit (આવક - ખર્ચ)</p>
                         <p id="hisab-period-net-profit" class="text-2xl font-extrabold text-white mt-1">₹0.00</p>
                         <p class="text-[11px] text-sky-200 mt-1">ચોખ્ખો નફો (પસંદ કરેલ સમયગાળાનો)</p>
                     </div>
 
-                    <!-- 5. All-Time Total Profit -->
                     <div class="sm:col-span-2 bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-900 text-white rounded-2xl p-4 shadow-md flex flex-col justify-center">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
@@ -926,7 +921,6 @@
                     </div>
                 </div>
 
-                <!-- Detailed Breakdown Table (Day-by-Day in Month OR Entries in Selected Day) -->
                 <div class="flex items-center justify-between mb-3">
                     <h3 id="hisab-table-title" class="text-base font-bold text-slate-800">Detailed Hisab Statement (તારીખ મુજબ વિગતવાર હિસાબ)</h3>
                     <span id="hisab-period-badge" class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1 rounded-full"></span>
@@ -958,27 +952,22 @@
             <div class="bg-gradient-to-br from-sky-900 via-teal-900 to-emerald-900 text-white rounded-2xl p-6 shadow-md border border-teal-700/60">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="space-y-1 max-w-2xl">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                                PC + Delivery Boy Mobile Live Sync
-                            </span>
-                            <span id="settings-sync-status" class="text-xs font-bold text-emerald-300">● Checking Live Server...</span>
-                        </div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                            PC + Delivery Boy Mobile Live Sync
+                        </span>
                         <h2 class="text-xl font-bold">Multi-Device Live Sync (ઓનલાઈન + ઓફલાઈન)</h2>
                         <p class="text-xs text-sky-100 leading-relaxed">
-                            તમારા PC અને Delivery Boy ના મોબાઈલમાં નીચેનો <strong>Plant Sync Code</strong> એકસરખો રાખો. ફોન કે PC માં એન્ટ્રી કરતા જ બંને બાજુ તરત Live અપડેટ થઈ જશે.
+                            તમારા PC અને Delivery Boy ના મોબાઈલમાં નીચેનો <strong>Plant Sync Code</strong> એકસરખો રાખો.
                         </p>
+                        <p id="cloud-sync-diagnostic" class="text-[11px] font-mono text-amber-200 pt-1">Status: Initializing cloud connection...</p>
                     </div>
-                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-end gap-2 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
                         <div>
                             <label class="block text-[11px] font-semibold text-sky-200 mb-1">Plant Sync Code:</label>
-                            <input type="text" id="sync-room-code" value="priya-ro-plant-01" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-sm focus:outline-none w-full sm:w-44">
+                            <input type="text" id="sync-room-code" value="priya-ro-plant-01" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-sm focus:outline-none w-full sm:w-48">
                         </div>
-                        <button type="button" onclick="connectLiveSync()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow transition">
-                            Connect
-                        </button>
-                        <button type="button" onclick="forceSyncNow()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm shadow transition">
-                            🔄 Sync Now
+                        <button type="button" onclick="connectLiveSync()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow transition">
+                            Connect / Sync Now
                         </button>
                     </div>
                 </div>
@@ -1052,7 +1041,6 @@
                         <input type="email" id="set-plant-email" placeholder="e.g., priyamineralwater@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
-                    <!-- Contact Person 1 & 2 (Name + Number side-by-side) -->
                     <div class="md:col-span-2 bg-sky-50/70 p-4 rounded-2xl border border-sky-200/80 space-y-3">
                         <p class="text-xs font-extrabold text-sky-900">📞 Contact Persons (2 વ્યક્તિના નામ અને મોબાઈલ નંબર)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1080,7 +1068,6 @@
                         <input type="text" id="set-plant-address" placeholder="Plot No, GIDC / Road, City, Gujarat - PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
-                    <!-- Separate Bank Details & 2 UPI IDs -->
                     <div class="md:col-span-2 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200/80 space-y-3">
                         <p class="text-xs font-extrabold text-indigo-950">🏦 Bank Account & 2 UPI IDs (બિલમાં છપાશે)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1212,7 +1199,6 @@
             }
         });
 
-        // Owner Admin vs Delivery Boy Role Lock System
         function handleRoleToggle() {
             if (isAdminMode) {
                 isAdminMode = false;
@@ -1277,7 +1263,6 @@
                 if (document.getElementById('cust-id')?.value) resetCustomerForm();
             }
 
-            // Lock dates to today for Delivery Boy
             ['entry-date', 'pay-date', 'full-cash-date', 'exp-date'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
@@ -1293,7 +1278,6 @@
             window.refreshAllViews();
         }
 
-        // Load & Save Data
         function loadLocalData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1336,11 +1320,10 @@
                     cashSales,
                     expenses,
                     plantProfile
-                }, false);
+                });
             }
         }
 
-        // Toast & Confirm Helpers
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -1407,7 +1390,6 @@
             return digits;
         }
 
-        // Tab Switching
         function switchTab(tabName) {
             if ((tabName === 'settings' || tabName === 'hisab') && !isAdminMode) {
                 showToast('આ વિભાગ ખોલવા માટે Owner Admin PIN જરૂરી છે!', 'error');
@@ -1470,7 +1452,6 @@
             }
         }
 
-        // Balance Calculations
         function getCustomerLedger(customerId, upToMonth = null) {
             const cust = customers.find(c => c.id === customerId);
             if (!cust) return { opening: 0, totalBilled: 0, totalPaid: 0, netBalance: 0 };
@@ -1527,7 +1508,6 @@
             if (elCash) elCash.textContent = `₹${todayCashTotal.toFixed(0)}`;
         }
 
-        // Plant Counter Cash Sale Functions
         function calcQuickCashAmount() {
             const type = document.getElementById('quick-cash-type')?.value || 'JAR';
             const rateEl = document.getElementById('quick-cash-rate');
@@ -1676,7 +1656,6 @@
             });
         }
 
-        // Customer Form & Excel CSV Import/Export
         function toggleGstInput() {
             const type = document.getElementById('cust-gst-type').value;
             const wrapper = document.getElementById('gst-number-wrapper');
@@ -2014,7 +1993,6 @@
             });
         }
 
-        // Daily Entry Board
         function renderDailyEntryBoard() {
             const grid = document.getElementById('daily-entry-grid');
             const banner = document.getElementById('no-customers-banner');
@@ -2231,7 +2209,6 @@
             window.open(url, '_blank');
         }
 
-        // Monthly Billing (GST & Non-GST)
         function populateCustomerSelects() {
             const billSelect = document.getElementById('bill-customer-select');
             const paySelect = document.getElementById('pay-customer-select');
@@ -2519,7 +2496,6 @@
             });
         }
 
-        // Payments
         function savePayment(e) {
             e.preventDefault();
             const customerId = document.getElementById('pay-customer-select').value;
@@ -2610,7 +2586,6 @@
             });
         }
 
-        // Plant Maintenance & Expenses (ખર્ચ હિસાબ)
         function saveExpense(e) {
             e.preventDefault();
             const date = isAdminMode
@@ -2700,10 +2675,7 @@
             });
         }
 
-        // ==========================================
-        // OWNER-ONLY HISAB & PROFIT CALCULATIONS
-        // ==========================================
-        let hisabViewMode = 'MONTH'; // 'MONTH' or 'DAY'
+        let hisabViewMode = 'MONTH';
 
         function setHisabMode(mode) {
             hisabViewMode = mode;
@@ -2740,7 +2712,6 @@
             const selDay = document.getElementById('hisab-day-input')?.value || getTodayStr();
             const matchPrefix = hisabViewMode === 'MONTH' ? selMonth : selDay;
 
-            // Filter records for selected period
             const pEntries = entries.filter(e => e.date.startsWith(matchPrefix));
             const pCash = cashSales.filter(cs => cs.date.startsWith(matchPrefix));
             const pPayments = payments.filter(p => p.date.startsWith(matchPrefix));
@@ -2754,7 +2725,6 @@
             const periodNetProfit = periodTotalAavak - periodExpense;
             const periodPendingDiff = Math.max(0, periodBilled - periodBillJama);
 
-            // All-time totals
             const allCashIncome = cashSales.reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
             const allBillJama = payments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
             const allTotalAavak = allCashIncome + allBillJama;
@@ -2762,7 +2732,6 @@
             const allTimeTotalProfit = allTotalAavak - allTotalExpense;
             const totalMarketPending = customers.reduce((s, c) => s + Math.max(0, getCustomerLedger(c.id).netBalance), 0);
 
-            // Populate KPI Cards
             document.getElementById('hisab-period-income').textContent = `₹${periodTotalAavak.toFixed(2)}`;
             document.getElementById('hisab-income-breakdown').textContent = `Cash Sale: ₹${periodCashIncome.toFixed(0)}  |  Bill Jama: ₹${periodBillJama.toFixed(0)}`;
 
@@ -2797,7 +2766,6 @@
                 if (badgeEl) badgeEl.textContent = formatMonthName(selMonth);
                 if (titleEl) titleEl.textContent = 'Date-wise Monthly Hisab Breakdown (તારીખ મુજબ માસિક હિસાબ)';
 
-                // Collect all unique dates in selected month
                 const dateSet = new Set();
                 pEntries.forEach(e => dateSet.add(e.date));
                 pCash.forEach(cs => dateSet.add(cs.date));
@@ -2831,7 +2799,6 @@
                     `;
                 });
 
-                // Total Footer Row
                 tbody.innerHTML += `
                     <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300 text-slate-900">
                         <td class="py-3.5 px-3">TOTAL (${formatMonthName(selMonth)})</td>
@@ -2844,7 +2811,6 @@
                     </tr>
                 `;
             } else {
-                // DAY-WISE TRANSACTION DETAILS
                 if (badgeEl) badgeEl.textContent = formatDisplayDate(selDay);
                 if (titleEl) titleEl.textContent = `Day-wise Transaction Hisab (${formatDisplayDate(selDay)})`;
 
@@ -2915,7 +2881,6 @@
             }
         }
 
-        // Plant Profile & Branding Images
         function updateHeaderBranding() {
             const hLogo = document.getElementById('header-plant-logo');
             const hIcon = document.getElementById('header-default-icon');
@@ -2972,7 +2937,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 220;
+                    const maxDim = 280;
                     let w = img.width;
                     let h = img.height;
                     if (w > h && w > maxDim) {
@@ -2986,7 +2951,7 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.8);
+                    const compressed = canvas.toDataURL('image/png', 0.85);
                     if (type === 'logo') plantProfile.logoData = compressed;
                     else plantProfile.qrData = compressed;
                     updateBrandPreviews();
@@ -3066,22 +3031,20 @@
             }
             plantProfile.syncCode = code;
             persistData();
-            if (typeof window.startLiveSyncEngine === 'function') {
-                window.startLiveSyncEngine(code);
+            if (typeof window.startFirebaseRoomListener === 'function') {
+                window.startFirebaseRoomListener(code);
             }
             showToast(`🔄 Sync Room "${code}" સાથે કનેક્ટ થઈ રહ્યું છે...`, 'info');
         }
 
-        function forceSyncNow() {
-            const code = (document.getElementById('sync-room-code')?.value || plantProfile.syncCode || 'priya-ro-plant-01').trim();
-            plantProfile.syncCode = code;
-            window.saveLocalOnly();
-            if (typeof window.pushToCloudSync === 'function') {
-                window.pushToCloudSync({ customers, entries, payments, cashSales, expenses, plantProfile }, true);
+        function forceReconnectCloud() {
+            const code = plantProfile.syncCode || 'priya-ro-plant-01';
+            showToast(`🔄 Reconnecting Cloud Sync (${code})...`, 'info');
+            if (typeof window.reinitCloudSync === 'function') {
+                window.reinitCloudSync();
             }
         }
 
-        // Excel CSV Report, Backup & Restore
         function exportCSV() {
             if (!isAdminMode) {
                 showToast('Excel Report ડાઉનલોડ કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
@@ -3180,7 +3143,6 @@
             });
         }
 
-        // Refresh All UI Views
         window.refreshAllViews = function() {
             updateHeaderBranding();
             updateDashboardStats();
@@ -3195,7 +3157,6 @@
             renderOwnerHisab();
         };
 
-        // Initialize App on Window Load
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalData();
 
@@ -3224,237 +3185,155 @@
 
             applyRoleUI();
             switchTab('daily');
-
-            // Start Multi-Device Real-Time Cloud Sync
-            if (typeof window.startLiveSyncEngine === 'function') {
-                window.startLiveSyncEngine(plantProfile.syncCode || 'priya-ro-plant-01');
-            }
         });
     </script>
 
-    <!-- Multi-Device Real-Time Cloud Sync Engine (CORS-Free SSE + Smart Merge) -->
-    <script>
-        (function() {
-            const NTFY_SERVER = "https://ntfy.sh";
-            let activeEventSource = null;
-            let pollTimer = null;
-            let isApplyingRemote = false;
-            let lastSyncedFingerprint = '';
-            let lastMsgId = '';
-            let broadcastChannel = null;
+    <!-- Firebase Live Multi-Device Cloud Sync (PC + Delivery Boy Mobile) -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { initializeFirestore, getFirestore, doc, setDoc, getDocFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-            function getCleanRoom(raw) {
-                const base = (raw || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-                return base || 'priya-ro-plant-01';
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA2u0-p8g47bT8yV75m75c88q5w0r_q6P0",
+            authDomain: "priya-mineral-water.firebaseapp.com",
+            projectId: "priya-mineral-water",
+            storageBucket: "priya-mineral-water.firebasestorage.app",
+            messagingSenderId: "1017003945792",
+            appId: "1:1017003945792:web:119f47b742c4b41e4d41ab"
+        };
+
+        let db = null;
+        let activeUnsubscribe = null;
+        let isApplyingRemote = false;
+
+        function setSyncBadge(online, label, diagText = '') {
+            const badge = document.getElementById('live-sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-badge-text');
+            const diag = document.getElementById('cloud-sync-diagnostic');
+            if (diag && diagText) diag.textContent = `Status: ${diagText}`;
+            if (!badge || !dot || !text) return;
+
+            if (online) {
+                badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-200 border border-emerald-300/50';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300';
+            } else {
+                badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse';
+            }
+            text.textContent = label;
+        }
+
+        function applyCloudPayload(payloadStr, cleanRoom) {
+            try {
+                isApplyingRemote = true;
+                const parsed = JSON.parse(payloadStr);
+                if (Array.isArray(parsed.customers)) customers = parsed.customers;
+                if (Array.isArray(parsed.entries)) entries = parsed.entries;
+                if (Array.isArray(parsed.payments)) payments = parsed.payments;
+                if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
+                if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                if (parsed.plantProfile) {
+                    plantProfile = { ...plantProfile, ...parsed.plantProfile, syncCode: cleanRoom };
+                }
+                if (typeof window.saveLocalOnly === 'function') window.saveLocalOnly();
+                if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+            } catch (err) {
+                console.error('Sync parse error:', err);
+            } finally {
+                isApplyingRemote = false;
+            }
+        }
+
+        window.startFirebaseRoomListener = async function(roomCode) {
+            if (!db) return;
+            const cleanRoom = (roomCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            if (activeUnsubscribe) activeUnsubscribe();
+
+            const docRef = doc(db, 'ro_plants', cleanRoom);
+
+            // Force live server verification first so cached offline snapshots don't fool us
+            try {
+                const serverSnap = await getDocFromServer(docRef);
+                setSyncBadge(true, `Live Sync (${cleanRoom})`, `Connected to Firebase Cloud (${cleanRoom})`);
+                if (serverSnap.exists() && serverSnap.data()?.payload) {
+                    const localRaw = localStorage.getItem(STORAGE_KEY);
+                    if (localRaw !== serverSnap.data().payload) {
+                        applyCloudPayload(serverSnap.data().payload, cleanRoom);
+                    }
+                } else {
+                    await window.pushToCloudSync({ customers, entries, payments, cashSales, expenses, plantProfile });
+                }
+            } catch (serverErr) {
+                console.warn('Server reach check:', serverErr);
+                setSyncBadge(false, 'Offline / Sync Blocked', `${serverErr.code || serverErr.message}`);
             }
 
-            function getTopicName(cleanRoom) {
-                return `pmw_ro_erp_live_v3_${cleanRoom}`;
-            }
-
-            function setSyncBadge(online, label) {
-                const badge = document.getElementById('live-sync-badge');
-                const dot = document.getElementById('sync-dot');
-                const text = document.getElementById('sync-badge-text');
-                const setStatus = document.getElementById('settings-sync-status');
-
-                if (badge && dot && text) {
-                    if (online) {
-                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-200 border border-emerald-300/50 hover:bg-white/20 transition cursor-pointer';
-                        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping';
-                    } else {
-                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-white/20 transition cursor-pointer';
-                        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
-                    }
-                    text.textContent = label;
+            activeUnsubscribe = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
+                const isFromCache = snap.metadata.fromCache;
+                if (!isFromCache) {
+                    setSyncBadge(true, `Live Sync (${cleanRoom})`, `Live Cloud Active (${cleanRoom})`);
                 }
-                if (setStatus) {
-                    setStatus.textContent = online ? `● Live Connected (${label})` : `● ${label}`;
-                    setStatus.className = `text-xs font-bold ${online ? 'text-emerald-300' : 'text-amber-300'}`;
-                }
-            }
-
-            // Build lightweight sync payload (excludes oversized base64 images if > 25KB so cloud push never fails)
-            function buildCloudPayload(stateObj) {
-                const profileCopy = { ...(stateObj.plantProfile || {}) };
-                if (profileCopy.logoData && profileCopy.logoData.length > 25000) delete profileCopy.logoData;
-                if (profileCopy.qrData && profileCopy.qrData.length > 25000) delete profileCopy.qrData;
-
-                return JSON.stringify({
-                    customers: stateObj.customers || [],
-                    entries: stateObj.entries || [],
-                    payments: stateObj.payments || [],
-                    cashSales: stateObj.cashSales || [],
-                    expenses: stateObj.expenses || [],
-                    plantProfile: profileCopy
-                });
-            }
-
-            function applyRemotePayload(payloadStr, cleanRoom) {
-                if (!payloadStr || payloadStr === lastSyncedFingerprint) return;
-                try {
-                    isApplyingRemote = true;
-                    const parsed = JSON.parse(payloadStr);
-                    if (Array.isArray(parsed.customers)) customers = parsed.customers;
-                    if (Array.isArray(parsed.entries)) entries = parsed.entries;
-                    if (Array.isArray(parsed.payments)) payments = parsed.payments;
-                    if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
-                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
-                    if (parsed.plantProfile) {
-                        const existingLogo = plantProfile.logoData;
-                        const existingQr = plantProfile.qrData;
-                        plantProfile = {
-                            ...plantProfile,
-                            ...parsed.plantProfile,
-                            logoData: parsed.plantProfile.logoData || existingLogo || '',
-                            qrData: parsed.plantProfile.qrData || existingQr || '',
-                            syncCode: cleanRoom
-                        };
-                    }
-                    lastSyncedFingerprint = buildCloudPayload({ customers, entries, payments, cashSales, expenses, plantProfile });
-                    if (typeof window.saveLocalOnly === 'function') window.saveLocalOnly();
-                    if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
-                } catch (err) {
-                    console.error('Sync parse error:', err);
-                } finally {
-                    isApplyingRemote = false;
-                }
-            }
-
-            async function fetchLatestFromCloud(cleanRoom) {
-                const topic = getTopicName(cleanRoom);
-                try {
-                    const res = await fetch(`${NTFY_SERVER}/${topic}/json?poll=1&since=24h`, {
-                        method: 'GET',
-                        cache: 'no-store'
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const rawLines = await res.text();
-                    setSyncBadge(true, `Live (${cleanRoom})`);
-
-                    if (rawLines && rawLines.trim()) {
-                        const lines = rawLines.trim().split('\n');
-                        for (let i = lines.length - 1; i >= 0; i--) {
-                            try {
-                                const evt = JSON.parse(lines[i]);
-                                if (evt.event === 'message' && evt.message && evt.message.startsWith('{')) {
-                                    if (evt.id !== lastMsgId) {
-                                        lastMsgId = evt.id;
-                                        applyRemotePayload(evt.message, cleanRoom);
-                                    }
-                                    return;
-                                }
-                            } catch (_) {}
-                        }
-                    }
-                } catch (err) {
-                    if (!navigator.onLine) {
-                        setSyncBadge(false, 'Offline (No Internet)');
-                    } else {
-                        setSyncBadge(false, 'Reconnecting...');
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (data && data.payload) {
+                    const localRaw = localStorage.getItem(STORAGE_KEY);
+                    if (localRaw !== data.payload) {
+                        applyCloudPayload(data.payload, cleanRoom);
                     }
                 }
-            }
-
-            window.startLiveSyncEngine = function(roomCode) {
-                const cleanRoom = getCleanRoom(roomCode);
-                const topic = getTopicName(cleanRoom);
-
-                if (activeEventSource) {
-                    activeEventSource.close();
-                    activeEventSource = null;
-                }
-                if (pollTimer) {
-                    clearInterval(pollTimer);
-                    pollTimer = null;
-                }
-                if (broadcastChannel) {
-                    broadcastChannel.close();
-                }
-
-                try {
-                    broadcastChannel = new BroadcastChannel(topic);
-                    broadcastChannel.onmessage = (e) => {
-                        if (e.data && typeof e.data === 'string') {
-                            applyRemotePayload(e.data, cleanRoom);
-                        }
-                    };
-                } catch (_) {}
-
-                setSyncBadge(false, 'Connecting...');
-                fetchLatestFromCloud(cleanRoom);
-
-                try {
-                    activeEventSource = new EventSource(`${NTFY_SERVER}/${topic}/sse`);
-                    activeEventSource.onopen = () => {
-                        setSyncBadge(true, `Live (${cleanRoom})`);
-                    };
-                    activeEventSource.onmessage = (event) => {
-                        setSyncBadge(true, `Live (${cleanRoom})`);
-                        try {
-                            const evt = JSON.parse(event.data);
-                            if (evt.event === 'message' && evt.message && evt.message.startsWith('{')) {
-                                lastMsgId = evt.id || lastMsgId;
-                                applyRemotePayload(evt.message, cleanRoom);
-                            }
-                        } catch (_) {}
-                    };
-                    activeEventSource.onerror = () => {};
-                } catch (_) {}
-
-                pollTimer = setInterval(() => fetchLatestFromCloud(cleanRoom), 5000);
-            };
-
-            window.pushToCloudSync = async function(stateObj, showFeedback = false) {
-                if (isApplyingRemote) return;
-                const cleanRoom = getCleanRoom(stateObj.plantProfile?.syncCode);
-                const topic = getTopicName(cleanRoom);
-                const serialized = buildCloudPayload(stateObj);
-                lastSyncedFingerprint = serialized;
-
-                if (broadcastChannel) {
-                    try { broadcastChannel.postMessage(serialized); } catch (_) {}
-                }
-
-                try {
-                    const res = await fetch(`${NTFY_SERVER}/${topic}`, {
-                        method: 'POST',
-                        headers: {
-                            'Title': 'PMW_LIVE_STATE',
-                            'Cache': 'yes'
-                        },
-                        body: serialized
-                    });
-                    if (res.ok) {
-                        const meta = await res.json().catch(() => ({}));
-                        if (meta.id) lastMsgId = meta.id;
-                        setSyncBadge(true, `Live (${cleanRoom})`);
-                        if (showFeedback && typeof showToast === 'function') {
-                            showToast(`✅ Live Sync પૂર્ણ થઈ ગયું! (${cleanRoom})`);
-                        }
-                    } else {
-                        throw new Error(`HTTP ${res.status}`);
-                    }
-                } catch (err) {
-                    setSyncBadge(false, 'Offline (Local Saved)');
-                    if (showFeedback && typeof showToast === 'function') {
-                        showToast('⚠️ ઈન્ટરનેટ કનેક્શન ચેક કરો. ડેટા લોકલ સેવ છે.', 'error');
-                    }
-                }
-            };
-
-            window.addEventListener('online', () => {
-                const room = (typeof plantProfile !== 'undefined' && plantProfile.syncCode) ? plantProfile.syncCode : 'priya-ro-plant-01';
-                window.startLiveSyncEngine(room);
-                if (typeof customers !== 'undefined') {
-                    window.pushToCloudSync({ customers, entries, payments, cashSales, expenses, plantProfile }, false);
-                }
+            }, (err) => {
+                console.warn('Firestore listener error:', err);
+                setSyncBadge(false, 'Sync Error (Local Saved)', `${err.code || err.message}`);
             });
+        };
 
-            window.addEventListener('offline', () => {
-                setSyncBadge(false, 'Offline (No Internet)');
-            });
-        })();
+        window.pushToCloudSync = async function(stateObj) {
+            if (!db || isApplyingRemote) return;
+            const cleanRoom = (stateObj.plantProfile?.syncCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            try {
+                const docRef = doc(db, 'ro_plants', cleanRoom);
+                await setDoc(docRef, {
+                    payload: JSON.stringify(stateObj),
+                    updatedAt: Date.now()
+                }, { merge: true });
+                setSyncBadge(true, `Live Sync (${cleanRoom})`, `Synced at ${new Date().toLocaleTimeString()}`);
+            } catch (err) {
+                console.warn('Cloud push error:', err);
+                setSyncBadge(false, 'Sync Failed (Local)', `${err.code || err.message}`);
+            }
+        };
+
+        window.reinitCloudSync = async function() {
+            try {
+                let app;
+                if (!getApps().length) {
+                    app = initializeApp(DEFAULT_FIREBASE_CONFIG);
+                    // Use experimentalForceLongPolling so restrictive mobile networks & WebViews connect reliably
+                    db = initializeFirestore(app, { experimentalForceLongPolling: true });
+                } else {
+                    app = getApps()[0];
+                    if (!db) db = getFirestore(app);
+                }
+
+                // Try Anonymous Auth silently, but NEVER block Firestore if Auth fails
+                try {
+                    const auth = getAuth(app);
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Anonymous auth skipped (proceeding directly to Firestore):', authErr);
+                }
+
+                const savedRoom = plantProfile?.syncCode || 'priya-ro-plant-01';
+                await window.startFirebaseRoomListener(savedRoom);
+            } catch (err) {
+                console.warn('Firebase init error:', err);
+                setSyncBadge(false, 'Offline Mode', `${err.code || err.message}`);
+            }
+        };
+
+        window.reinitCloudSync();
     </script>
 </body>
 </html>
