@@ -1,0 +1,3323 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priya Mineral Water - Complete RO Plant Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas for Monthly Bill PNG Image Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans Gujarati -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
+            background-color: #f0f7ff;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-invoice, #printable-invoice * {
+                visibility: visible;
+            }
+            #printable-invoice {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">Confirm Action</h3>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">Cancel (રદ કરો)</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition">Confirm (હા)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Owner Admin PIN Unlock Modal -->
+    <div id="admin-pin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-2.5 mb-2">
+                <span class="text-2xl">🔐</span>
+                <h3 class="text-lg font-extrabold text-slate-900">Owner Admin Unlock</h3>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">એન્ટ્રી Delete, ગ્રાહક Edit, Excel રિપોર્ટ અને Settings ખોલવા માટે તમારો 4-અંકનો Admin PIN નાખો (Default: <strong>1234</strong>).</p>
+            <form onsubmit="submitAdminPin(event)" class="space-y-4">
+                <input type="password" id="admin-pin-input" maxlength="8" inputmode="numeric" placeholder="Enter Admin PIN" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-extrabold tracking-widest focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow transition">Unlock Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Compact App Header with 3-Dot Menu -->
+    <header class="bg-gradient-to-r from-sky-800 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-2.5 gap-2">
+                <!-- Left: Logo + Plant Title + Active Screen Subtitle -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div onclick="switchTab('daily')" class="cursor-pointer bg-white/15 p-1.5 rounded-xl backdrop-blur-sm border border-white/20 shrink-0 flex items-center justify-center w-10 h-10 overflow-hidden">
+                        <img id="header-plant-logo" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-lg bg-white p-0.5">
+                        <svg id="header-default-icon" class="w-6 h-6 text-sky-200" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 id="header-plant-title" onclick="switchTab('daily')" class="cursor-pointer text-base sm:text-xl font-extrabold tracking-tight truncate">Priya Mineral Water</h1>
+                            <span id="live-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                                <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+                                <span id="sync-badge-text">Connecting...</span>
+                            </span>
+                        </div>
+                        <p id="current-view-subtitle" class="text-[11px] text-sky-200 font-medium truncate">📝 Daily Entry (રોજની એન્ટ્રી)</p>
+                    </div>
+                </div>
+
+                <!-- Right: Role Lock Pill + 3-Dot Navigation Button -->
+                <div class="flex items-center gap-2 shrink-0 relative">
+                    <button id="role-toggle-btn" onclick="handleRoleToggle()" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition" title="Switch between Delivery Boy & Owner Admin">
+                        <span id="role-icon">🚚</span>
+                        <span id="role-label" class="hidden sm:inline">Delivery Mode</span>
+                    </button>
+
+                    <!-- 3-Dot Menu Trigger Button -->
+                    <button id="three-dot-btn" onclick="toggleAppMenu(event)" aria-label="Open Navigation Menu" class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white transition focus:outline-none">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <circle cx="12" cy="19" r="2"/>
+                        </svg>
+                    </button>
+
+                    <!-- 3-Dot Dropdown App Drawer -->
+                    <div id="app-menu-dropdown" class="hidden absolute right-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 overflow-hidden">
+                        <div class="px-4 py-2 border-b border-slate-100 bg-slate-50/80">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Navigation Menu (મેનુ)</p>
+                        </div>
+                        <div class="p-1.5 space-y-1">
+                            <button onclick="selectMenuTab('daily')" id="tab-daily" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2.5 bg-sky-50 text-sky-900 transition">
+                                <span>📝</span>
+                                <span>Daily Entry (રોજની એન્ટ્રી)</span>
+                            </button>
+                            <button onclick="selectMenuTab('cashsale')" id="tab-cashsale" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>💵</span>
+                                <span>Plant Cash Sale (રોકડ વેચાણ)</span>
+                            </button>
+                            <button onclick="selectMenuTab('customerlist')" id="tab-customerlist" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>📋</span>
+                                <span>All Customers List (ગ્રાહક યાદી)</span>
+                            </button>
+                            <button onclick="selectMenuTab('customers')" id="tab-customers" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>➕</span>
+                                <span>Add / Edit Customer (નવો ગ્રાહક)</span>
+                            </button>
+                            <button onclick="selectMenuTab('billing')" id="tab-billing" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>🧾</span>
+                                <span>Monthly Bill (GST / Non-GST)</span>
+                            </button>
+                            <button onclick="selectMenuTab('payments')" id="tab-payments" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>💰</span>
+                                <span>Payment Jama (પેમેન્ટ જમા)</span>
+                            </button>
+                            <button onclick="selectMenuTab('expenses')" id="tab-expenses" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>🛠️</span>
+                                <span>Plant Kharcho / Maintenance</span>
+                            </button>
+                            <button onclick="selectMenuTab('hisab')" id="tab-hisab" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-emerald-800 bg-emerald-50/60 hover:bg-emerald-100/80 transition">
+                                <span>📊</span>
+                                <span>Owner Hisab & Profit (હિસાબ)</span>
+                            </button>
+                            <button onclick="selectMenuTab('settings')" id="tab-settings" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>⚙️</span>
+                                <span>Plant Profile, PIN & Sync</span>
+                            </button>
+                        </div>
+
+                        <!-- Admin Quick Tools inside 3-Dot Menu -->
+                        <div class="admin-only-el hidden border-t border-slate-100 mt-1 pt-2 px-3 pb-1.5 bg-slate-50/70 space-y-1.5">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Admin Tools</p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="closeAppMenu(); exportCSV()" class="px-2 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold text-center transition">📊 Excel</button>
+                                <button onclick="closeAppMenu(); downloadBackup()" class="px-2 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold text-center transition">⬇️ Backup</button>
+                                <label class="px-2 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold text-center cursor-pointer transition">
+                                    ⬆️ Restore
+                                    <input type="file" accept=".json" onchange="closeAppMenu(); restoreBackup(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: DAILY ENTRY (DEFAULT MAIN SCREEN)   -->
+        <!-- ========================================== -->
+        <section id="view-daily" class="space-y-5">
+
+            <!-- Quick Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-sky-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Customers</p>
+                        <p id="stat-total-customers" class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-sky-100 text-sky-700 p-2.5 rounded-xl text-lg">🏢</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-blue-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Today's 20L Jars</p>
+                        <p id="stat-today-jars" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-blue-100 text-blue-700 p-2.5 rounded-xl text-lg">🚰</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-teal-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Today's Litres</p>
+                        <p id="stat-today-litres" class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-0.5">0 L</p>
+                    </div>
+                    <div class="bg-teal-100 text-teal-700 p-2.5 rounded-xl text-lg">💧</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-emerald-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Today's Cash Sale</p>
+                        <p id="stat-today-cash-sale" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">₹0</p>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-700 p-2.5 rounded-xl text-lg">💵</div>
+                </div>
+            </div>
+
+            <!-- Quick Plant Counter Cash Sale Box -->
+            <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 rounded-2xl p-4 sm:p-5 shadow-sm border border-emerald-200/90">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">💵</span>
+                            <h2 class="text-sm sm:text-base font-extrabold text-emerald-950">Plant Counter Cash Sale (પ્લાન્ટ પર રોકડ વેચાણ)</h2>
+                        </div>
+                        <p class="text-xs text-emerald-800 mt-0.5">પ્લાન્ટ પર રોકડેથી લઈ જતા ગ્રાહકો (છૂટક લિટર કે 20L જાર) ની સીધી રોકડ એન્ટ્રી અહીં કરો.</p>
+                    </div>
+
+                    <form onsubmit="saveQuickCashSale(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end w-full lg:w-auto">
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-0.5">Type (પ્રકાર)</label>
+                            <select id="quick-cash-type" onchange="calcQuickCashAmount()" class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 focus:outline-none">
+                                <option value="JAR">20L Jar (જાર)</option>
+                                <option value="LITRE">Litre (લિટર)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-0.5">Qty (જથ્થો)</label>
+                            <input type="number" step="0.5" min="0.5" id="quick-cash-qty" oninput="calcQuickCashAmount()" placeholder="e.g. 2" required class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-extrabold text-slate-900 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-0.5">Rate (₹ ભાવ)</label>
+                            <input type="number" step="0.5" min="0" id="quick-cash-rate" oninput="calcQuickCashAmount()" value="20" required class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-0.5">Cash ₹ (કુલ રોકડ)</label>
+                            <input type="number" step="0.5" min="1" id="quick-cash-amount" placeholder="₹0" required class="w-full px-2.5 py-2 rounded-xl border border-emerald-400 bg-emerald-100/70 text-xs font-extrabold text-emerald-900 focus:outline-none">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition">
+                                + Cash Jama
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Customer Daily Entry Board -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Daily Water Supply Entry (રોજની પાણી સપ્લાય એન્ટ્રી)</h2>
+                        <p class="text-xs text-slate-500">ગ્રાહક મુજબ જાર અથવા લિટર નાખીને Save દબાવો (WhatsApp પર SMS પણ જશે).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="daily-search-input" oninput="renderDailyEntryBoard()" placeholder="🔍 Search customer..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <div class="flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
+                            <label for="entry-date" class="text-xs font-semibold text-sky-900">Date:</label>
+                            <input type="date" id="entry-date" onchange="renderDailyEntryBoard(); renderTodayEntriesTable();" class="bg-transparent text-xs sm:text-sm font-bold text-sky-800 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State if no customers -->
+                <div id="no-customers-banner" class="hidden text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                    <p class="text-slate-600 font-medium mb-3">હજુ સુધી કોઈ ગ્રાહક ઉમેરેલ નથી. પહેલા ગ્રાહક અથવા કંપની ઉમેરો.</p>
+                    <button onclick="switchTab('customers')" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-semibold shadow transition">
+                        ➕ Add First Customer (નવો ગ્રાહક ઉમેરો)
+                    </button>
+                </div>
+
+                <!-- Customer Entry Cards Grid -->
+                <div id="daily-entry-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Selected Date Entries Log -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-slate-800">Entries Log for Selected Date (પસંદ કરેલ તારીખની એન્ટ્રી)</h3>
+                    <span id="log-date-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Customer / Company</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Quantity</th>
+                                <th class="py-3 px-4">Rate (₹)</th>
+                                <th class="py-3 px-4">Amount (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="today-entries-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: PLANT COUNTER CASH SALE REGISTER      -->
+        <!-- ========================================== -->
+        <section id="view-cashsale" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">💵 Plant Counter Cash Sale (પ્લાન્ટ પર રોકડ વેચાણ હિસાબ)</h2>
+                        <p class="text-xs text-slate-500">પ્લાન્ટ પર રોકડેથી પાણી (છૂટક લિટર કે 20L જાર) વેચાણની વિગત અને કુલ રોકડ જમા.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-emerald-700">Today's Cash</p>
+                            <p id="cash-reg-today" class="text-lg font-extrabold text-emerald-700">₹0.00</p>
+                        </div>
+                        <div class="admin-only-el hidden bg-sky-50 border border-sky-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-sky-700">All-Time Cash</p>
+                            <p id="cash-reg-all" class="text-lg font-extrabold text-sky-800">₹0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveFullCashSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/80 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date (તારીખ)</label>
+                        <input type="date" id="full-cash-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Water Type (પ્રકાર)</label>
+                        <select id="full-cash-type" onchange="calcFullCashAmount()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                            <option value="JAR">20L Jar (જાર)</option>
+                            <option value="LITRE">Chhutak Litre (લિટર)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity (જથ્થો)</label>
+                        <input type="number" step="0.5" min="0.5" id="full-cash-qty" oninput="calcFullCashAmount()" required placeholder="e.g., 5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹ ભાવ)</label>
+                        <input type="number" step="0.5" min="0" id="full-cash-rate" oninput="calcFullCashAmount()" value="20" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cash Received (₹)</label>
+                        <input type="number" step="0.5" min="1" id="full-cash-amount" required placeholder="₹100" class="w-full px-3 py-2.5 rounded-xl border border-emerald-400 bg-emerald-100/70 text-sm font-extrabold text-emerald-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                            + Add Cash Sale
+                        </button>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-6">
+                        <input type="text" id="full-cash-note" placeholder="Optional Note (e.g., Walk-in Customer / Function Order)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none">
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Date</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Quantity</th>
+                                <th class="py-3 px-4">Rate (₹)</th>
+                                <th class="py-3 px-4">Note</th>
+                                <th class="py-3 px-4">Cash Amount (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cash-sales-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: ALL CUSTOMERS & COMPANIES LIST        -->
+        <!-- ========================================== -->
+        <section id="view-customerlist" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">All Customers & Companies (બધા ગ્રાહકોની યાદી)</h3>
+                        <p class="text-xs text-slate-500">નામ, મોબાઈલ નંબર અથવા GST નંબરથી ગ્રાહક શોધો (Search).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="🔍 Search name, mobile, GST..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <button onclick="switchTab('customers')" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow transition">
+                            ➕ Add New Customer
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Name / Company</th>
+                                <th class="py-3 px-4">Mobile / Email</th>
+                                <th class="py-3 px-4">Bill Type & GST</th>
+                                <th class="py-3 px-4">Supply & Rates</th>
+                                <th class="py-3 px-4">Pending Balance</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: ADD / EDIT CUSTOMER & RATES           -->
+        <!-- ========================================== -->
+        <section id="view-customers" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 id="customer-form-title" class="text-lg font-bold text-slate-800">Add New Customer / Company (નવો ગ્રાહક ઉમેરો)</h2>
+                        <p class="text-xs text-slate-500">દરેક ગ્રાહકનો અલગ ભાવ (Rate), GST નંબર, Email અને WhatsApp નંબર સેટ કરો.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="downloadCustomerExcelForm()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+                            📥 Download Excel Form (.CSV)
+                        </button>
+                        <label class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold cursor-pointer transition">
+                            📤 Upload Filled Excel (.CSV)
+                            <input type="file" accept=".csv" onchange="importCustomerExcelForm(event)" class="hidden">
+                        </label>
+                        <button onclick="switchTab('customerlist')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            📋 View All Customers
+                        </button>
+                    </div>
+                </div>
+
+                <form id="customer-form" onsubmit="saveCustomer(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="hidden" id="cust-id">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Company Name (નામ) *</label>
+                        <input type="text" id="cust-name" required placeholder="e.g., Shree Krishna Industries" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Person Name (વ્યક્તિનું નામ)</label>
+                        <input type="text" id="cust-contact" placeholder="e.g., Rameshbhai Patel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Mobile Number (મોબાઈલ) *</label>
+                        <input type="tel" id="cust-phone" required placeholder="e.g., 9825012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Email ID (ઈમેઈલ)</label>
+                        <input type="email" id="cust-email" placeholder="e.g., accounts@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Billing Type (GST કે Non-GST) *</label>
+                        <select id="cust-gst-type" onchange="toggleGstInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="NON_GST">Non-GST Bill (સાદું બિલ)</option>
+                            <option value="GST">GST Bill (Tax Invoice - 18% GST)</option>
+                        </select>
+                    </div>
+
+                    <div id="gst-number-wrapper" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer GST Number (GSTIN)</label>
+                        <input type="text" id="cust-gstin" placeholder="e.g., 24AABCU9603R1ZM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supply Type (પાણીનો પ્રકાર) *</label>
+                        <select id="cust-supply-type" onchange="updateRateVisibility()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="JAR">20L Water Jar (20 લિટર જાર)</option>
+                            <option value="LITRE">Chhutak Litre (છૂટક લિટર)</option>
+                            <option value="BOTH">Both (જાર અને લિટર બંને)</option>
+                        </select>
+                    </div>
+
+                    <div id="rate-jar-wrapper">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate per 20L Jar (₹ ભાવ / જાર)</label>
+                        <input type="number" step="0.01" id="cust-rate-jar" value="25" placeholder="e.g., 25" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div id="rate-litre-wrapper" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate per Litre (₹ ભાવ / લિટર)</label>
+                        <input type="number" step="0.01" id="cust-rate-litre" value="2" placeholder="e.g., 2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Opening Pending Balance (₹ જૂની બાકી)</label>
+                        <input type="number" step="0.01" id="cust-opening-bal" value="0" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Delivery Address (સરનામું)</label>
+                        <input type="text" id="cust-address" placeholder="Shop/Office No, Area, City..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div class="md:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 pt-2">
+                        <button type="button" onclick="resetCustomerForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
+                            Clear Form
+                        </button>
+                        <button type="submit" id="save-customer-btn" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm shadow-md transition">
+                            💾 Save Customer (સેવ કરો)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: MONTHLY BILL (GST & NON-GST)          -->
+        <!-- ========================================== -->
+        <section id="view-billing" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-lg font-bold text-slate-800">Generate Monthly Bill (માસિક બિલ બનાવો અને મોકલો)</h2>
+                    <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                        Automatic GST / Non-GST Selection
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Customer / Company *</label>
+                        <select id="bill-customer-select" onchange="onBillCustomerChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="">-- ગ્રાહક પસંદ કરો --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Month (મહિનો) *</label>
+                        <input type="month" id="bill-month-select" onchange="generateMonthlyBill()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bill Format (બિલ પ્રકાર)</label>
+                        <select id="bill-format-override" onchange="generateMonthlyBill()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="AUTO">Auto (ગ્રાહક મુજબ)</option>
+                            <option value="GST">Force GST Invoice (18%)</option>
+                            <option value="NON_GST">Force Non-GST Bill</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice Date (બિલ તારીખ)</label>
+                        <input type="date" id="bill-date-input" onchange="generateMonthlyBill()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div id="bill-actions-bar" class="hidden flex-wrap items-center gap-3 mt-5 pt-4 border-t border-slate-100">
+                    <button onclick="sendMonthlyBillWhatsApp()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
+                        <span>📲 Send on WhatsApp</span>
+                    </button>
+                    <button onclick="sendMonthlyBillEmail()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow transition">
+                        <span>✉️ Send via Email</span>
+                    </button>
+                    <button onclick="downloadBillAsImage()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow transition">
+                        <span>🖼️ Download Bill Image (PNG)</span>
+                    </button>
+                    <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow transition">
+                        <span>🖨️ Print / Save PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Invoice Preview -->
+            <div id="bill-preview-wrapper" class="hidden">
+                <div id="printable-invoice" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 max-w-4xl mx-auto">
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-sky-700 pb-5">
+                        <div class="flex items-start gap-4">
+                            <img id="inv-plant-logo" src="" alt="Plant Logo" class="hidden w-16 h-16 object-contain rounded-xl border border-slate-200 p-1 bg-white">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="inv-badge-type" class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800">TAX INVOICE</span>
+                                </div>
+                                <h1 id="inv-plant-name" class="text-2xl font-extrabold text-sky-900 mt-1">PRIYA MINERAL WATER</h1>
+                                <p id="inv-plant-tagline" class="text-xs text-slate-600">Pure & Hygienic RO Drinking Water</p>
+                                <p id="inv-plant-address" class="text-xs text-slate-600 mt-1"></p>
+                                <p id="inv-plant-contact" class="text-xs text-slate-600"></p>
+                                <p id="inv-plant-gst" class="text-xs font-bold text-slate-800 mt-1"></p>
+                            </div>
+                        </div>
+                        <div class="sm:text-right bg-slate-50 p-3.5 rounded-xl border border-slate-200 w-full sm:w-auto">
+                            <p class="text-xs text-slate-500 uppercase font-semibold">Invoice No.</p>
+                            <p id="inv-number" class="text-base font-bold text-slate-900">PMW-001</p>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mt-2">Bill Date</p>
+                            <p id="inv-date" class="text-sm font-semibold text-slate-800"></p>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mt-2">Billing Month</p>
+                            <p id="inv-month" class="text-sm font-bold text-sky-700"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 bg-sky-50/60 p-4 rounded-xl border border-sky-100">
+                        <div>
+                            <p class="text-xs font-bold text-sky-800 uppercase mb-1">Bill To (ગ્રાહકની વિગત):</p>
+                            <p id="inv-cust-name" class="text-base font-bold text-slate-900"></p>
+                            <p id="inv-cust-contact" class="text-xs text-slate-600"></p>
+                            <p id="inv-cust-address" class="text-xs text-slate-600 mt-0.5"></p>
+                            <p id="inv-cust-phone" class="text-xs text-slate-700 font-medium mt-1"></p>
+                            <p id="inv-cust-email" class="text-xs text-slate-600"></p>
+                        </div>
+                        <div class="sm:text-right flex flex-col justify-center">
+                            <div id="inv-cust-gst-box">
+                                <p class="text-xs font-bold text-slate-500 uppercase">Customer GSTIN</p>
+                                <p id="inv-cust-gst" class="text-sm font-extrabold text-slate-800"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto mb-5">
+                        <table class="w-full text-left border-collapse border border-slate-200">
+                            <thead>
+                                <tr class="bg-sky-800 text-white text-xs uppercase">
+                                    <th class="py-2.5 px-3 border border-sky-700">Sr.</th>
+                                    <th class="py-2.5 px-3 border border-sky-700">Description (વિગત)</th>
+                                    <th class="py-2.5 px-3 border border-sky-700">HSN/SAC</th>
+                                    <th class="py-2.5 px-3 border border-sky-700 text-right">Total Qty</th>
+                                    <th class="py-2.5 px-3 border border-sky-700 text-right">Rate (₹)</th>
+                                    <th class="py-2.5 px-3 border border-sky-700 text-right">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inv-items-body" class="text-sm divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-5">
+                        <p class="text-xs font-bold text-slate-700 uppercase mb-2">Date-wise Delivery Log (તારીખ મુજબ વિગત):</p>
+                        <div id="inv-daily-breakdown" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-6 border-t border-slate-200 pt-4">
+                        <div class="flex items-start gap-3 text-xs text-slate-600 max-w-md">
+                            <img id="inv-upi-qr" src="" alt="UPI QR" class="hidden w-24 h-24 object-contain rounded-xl border border-slate-200 p-1 bg-white shrink-0">
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">Bank & UPI Payment Details:</p>
+                                <p id="inv-bank-details" class="whitespace-pre-line leading-relaxed"></p>
+                                <p class="mt-2 text-slate-500 italic">Thank you for choosing Priya Mineral Water!</p>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-72 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Subtotal (કુલ રકમ):</span>
+                                <span id="inv-subtotal" class="font-semibold">₹0.00</span>
+                            </div>
+                            <div id="inv-gst-rows" class="space-y-1.5 border-t border-slate-200 pt-1.5">
+                                <div class="flex justify-between text-slate-600 text-xs">
+                                    <span>CGST (9%):</span>
+                                    <span id="inv-cgst">₹0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600 text-xs">
+                                    <span>SGST (9%):</span>
+                                    <span id="inv-sgst">₹0.00</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between font-bold text-slate-900 border-t border-slate-300 pt-2">
+                                <span>Current Month Bill:</span>
+                                <span id="inv-current-total">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-amber-700">
+                                <span>Previous Pending (જૂની બાકી):</span>
+                                <span id="inv-prev-pending">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-emerald-700">
+                                <span>Paid in Month (જમા થયેલ):</span>
+                                <span id="inv-month-paid">- ₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-base font-extrabold text-sky-900 border-t-2 border-sky-700 pt-2">
+                                <span>Net Payable (કુલ બાકી):</span>
+                                <span id="inv-net-payable">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: PAYMENT JAMA                          -->
+        <!-- ========================================== -->
+        <section id="view-payments" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <h2 class="text-lg font-bold text-slate-800 mb-1">Record Customer Payment (પેમેન્ટ જમા કરો)</h2>
+                <p class="text-xs text-slate-500 mb-5">ગ્રાહક તરફથી મળેલ Cash, UPI, અથવા Bank Transfer ની એન્ટ્રી કરો.</p>
+
+                <form onsubmit="savePayment(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Select Customer *</label>
+                        <select id="pay-customer-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="">-- ગ્રાહક પસંદ કરો --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Date *</label>
+                        <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Received (₹) *</label>
+                        <input type="number" step="0.01" min="1" id="pay-amount" required placeholder="e.g., 1500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-emerald-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+                        <select id="pay-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
+                            <option value="Cash">Cash (રોકડ)</option>
+                            <option value="Bank Transfer / NEFT">Bank Transfer / NEFT</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Note / Reference No (Optional)</label>
+                        <input type="text" id="pay-note" placeholder="e.g., Paid for March Bill via GPay" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                            ✅ Jama & WhatsApp
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Payment History Table -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <h3 class="text-base font-bold text-slate-800 mb-4">Recent Payments History (જમા થયેલ પેમેન્ટની યાદી)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Date</th>
+                                <th class="py-3 px-4">Customer / Company</th>
+                                <th class="py-3 px-4">Mode</th>
+                                <th class="py-3 px-4">Note</th>
+                                <th class="py-3 px-4">Amount (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: PLANT MAINTENANCE & EXPENSES          -->
+        <!-- ========================================== -->
+        <section id="view-expenses" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">🛠️ Plant Maintenance & Expenses (પ્લાન્ટ ખર્ચ અને મેઈન્ટેનન્સ)</h2>
+                        <p class="text-xs text-slate-500">ડિલિવરી પાર્ટનરનો પગાર (Salary), ગાડીનું ડીઝલ/પેટ્રોલ, RO ફિલ્ટર-મેમ્બ્રેન, લાઈટ બિલ અને અન્ય ખર્ચની એન્ટ્રી અહીં કરો.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-rose-50 border border-rose-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-rose-700">This Month Kharcho</p>
+                            <p id="exp-month-total" class="text-lg font-extrabold text-rose-700">₹0.00</p>
+                        </div>
+                        <div class="admin-only-el hidden bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-slate-600">All-Time Kharcho</p>
+                            <p id="exp-all-total" class="text-lg font-extrabold text-slate-800">₹0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end bg-amber-50/50 p-4 rounded-2xl border border-amber-200/80 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Expense Date (તારીખ) *</label>
+                        <input type="date" id="exp-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Expense Category (ખર્ચનો પ્રકાર) *</label>
+                        <select id="exp-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                            <option value="Delivery Partner Salary (પગાર)">👷 Delivery Partner Salary (પગાર)</option>
+                            <option value="Vehicle Diesel / Petrol (ડીઝલ/પેટ્રોલ)">⛽ Vehicle Diesel / Petrol (ડીઝલ)</option>
+                            <option value="RO Filter / Membrane / Chemicals">🧪 RO Filter / Membrane / Chemicals</option>
+                            <option value="Electricity Bill (લાઈટ બિલ)">⚡ Electricity Bill (લાઈટ બિલ)</option>
+                            <option value="New 20L Jars / Caps / Stickers">🚰 New 20L Jars / Caps / Stickers</option>
+                            <option value="Vehicle Repair & Service">🔧 Vehicle Repair & Service</option>
+                            <option value="Other Plant Expense (અન્ય ખર્ચ)">🧾 Other Plant Expense (અન્ય ખર્ચ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹ ખર્ચની રકમ) *</label>
+                        <input type="number" step="0.5" min="1" id="exp-amount" required placeholder="e.g., 500" class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-white text-sm font-extrabold text-rose-700 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Paid Via (ચુકવણી પ્રકાર)</label>
+                        <select id="exp-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none">
+                            <option value="Cash (રોકડ)">Cash (રોકડ)</option>
+                            <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition">
+                            + Add Kharcho (સેવ કરો)
+                        </button>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-5">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Details / Person / Vehicle Note (વિગત)</label>
+                        <input type="text" id="exp-note" placeholder="e.g., Delivery Boy Raju Salary / Tempo Diesel / 2 RO Sediment Filters" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none">
+                    </div>
+                </form>
+
+                <!-- Filter & Expenses Table -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-bold text-slate-800">Plant Expenses History (ખર્ચની યાદી)</h3>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500">Filter Month:</label>
+                        <input type="month" id="exp-filter-month" onchange="renderExpensesTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Date</th>
+                                <th class="py-3 px-4">Category (ખર્ચ પ્રકાર)</th>
+                                <th class="py-3 px-4">Details / Note</th>
+                                <th class="py-3 px-4">Mode</th>
+                                <th class="py-3 px-4">Amount (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenses-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: OWNER-ONLY HISAB & PROFIT REPORT      -->
+        <!-- ========================================== -->
+        <section id="view-hisab" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">👑 OWNER ONLY</span>
+                            <h2 class="text-lg font-extrabold text-slate-900">Owner Hisab & Net Profit Report (કુલ હિસાબ અને નફો)</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">રોકડ વેચાણ + જમા થયેલ બિલ પેમેન્ટ = કુલ આવક | બિલિંગની બાકી રકમ (Pending) | મેઈન્ટેનન્સ ખર્ચ બાદ Net Profit અને Total Profit.</p>
+                    </div>
+
+                    <!-- Mode Toggle: Month-wise vs Day-wise -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                            <button type="button" id="hisab-mode-month" onclick="setHisabMode('MONTH')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow transition">
+                                📅 Month-Wise (માસિક)
+                            </button>
+                            <button type="button" id="hisab-mode-day" onclick="setHisabMode('DAY')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                                📆 Day-Wise (દૈનિક)
+                            </button>
+                        </div>
+
+                        <div id="hisab-month-picker-wrap">
+                            <input type="month" id="hisab-month-input" onchange="renderOwnerHisab()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div id="hisab-day-picker-wrap" class="hidden">
+                            <input type="date" id="hisab-day-input" onchange="renderOwnerHisab()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards for Selected Period -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <!-- 1. Total Aavak (Cash Sale + Bill Jama) -->
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-emerald-800">1. Total Aavak (કુલ રોકડ + બિલ જમા આવક)</p>
+                        <p id="hisab-period-income" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0.00</p>
+                        <p id="hisab-income-breakdown" class="text-[11px] text-emerald-800/80 mt-1">Cash Sale: ₹0 | Bill Jama: ₹0</p>
+                    </div>
+
+                    <!-- 2. Billing Generated & Pending Payment (Baki) -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-amber-900">2. Billing & Pending Payment (બાકી લેણું)</p>
+                        <p id="hisab-period-pending" class="text-2xl font-extrabold text-amber-700 mt-1">₹0.00</p>
+                        <p id="hisab-billing-breakdown" class="text-[11px] text-amber-900/80 mt-1">Period Billed: ₹0 | Total Market Baki: ₹0</p>
+                    </div>
+
+                    <!-- 3. Maintenance / Plant Kharcho -->
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-rose-800">3. Maintenance & Kharcho (કુલ ખર્ચ)</p>
+                        <p id="hisab-period-expense" class="text-2xl font-extrabold text-rose-700 mt-1">₹0.00</p>
+                        <p class="text-[11px] text-rose-800/80 mt-1">Salary, Diesel, RO Filter & Plant Expense</p>
+                    </div>
+
+                    <!-- 4. Period Net Profit (Aavak - Kharcho) -->
+                    <div class="bg-gradient-to-br from-sky-800 to-indigo-900 text-white rounded-2xl p-4 shadow-md">
+                        <p id="hisab-net-label" class="text-[11px] font-bold uppercase text-sky-200">4. Period Net Profit (આવક - ખર્ચ)</p>
+                        <p id="hisab-period-net-profit" class="text-2xl font-extrabold text-white mt-1">₹0.00</p>
+                        <p class="text-[11px] text-sky-200 mt-1">ચોખ્ખો નફો (પસંદ કરેલ સમયગાળાનો)</p>
+                    </div>
+
+                    <!-- 5. All-Time Total Profit -->
+                    <div class="sm:col-span-2 bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-900 text-white rounded-2xl p-4 shadow-md flex flex-col justify-center">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase text-emerald-200">5. All-Time Total Profit (અત્યાર સુધીનો કુલ ચોખ્ખો નફો)</p>
+                                <p id="hisab-alltime-profit" class="text-3xl font-extrabold text-white mt-1">₹0.00</p>
+                            </div>
+                            <div class="text-xs text-emerald-100 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 space-y-0.5">
+                                <p id="hisab-alltime-in">Total Aavak: ₹0</p>
+                                <p id="hisab-alltime-exp">Total Kharcho: ₹0</p>
+                                <p id="hisab-alltime-baki" class="text-amber-300 font-bold">Total Pending Baki: ₹0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Breakdown Table (Day-by-Day in Month OR Entries in Selected Day) -->
+                <div class="flex items-center justify-between mb-3">
+                    <h3 id="hisab-table-title" class="text-base font-bold text-slate-800">Detailed Hisab Statement (તારીખ મુજબ વિગતવાર હિસાબ)</h3>
+                    <span id="hisab-period-badge" class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1 rounded-full"></span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-3 rounded-tl-xl">Date / Particulars</th>
+                                <th class="py-3 px-3 text-right">Billed (બિલ બન્યું)</th>
+                                <th class="py-3 px-3 text-right">Cash Sale (રોકડ)</th>
+                                <th class="py-3 px-3 text-right">Bill Jama (જમા)</th>
+                                <th class="py-3 px-3 text-right text-emerald-700">Total Aavak (આવક)</th>
+                                <th class="py-3 px-3 text-right text-rose-700">Kharcho (ખર્ચ)</th>
+                                <th class="py-3 px-3 text-right rounded-tr-xl text-sky-900">Net Profit (નફો)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hisab-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: PLANT SETTINGS, PIN & CLOUD SYNC      -->
+        <!-- ========================================== -->
+        <section id="view-settings" class="hidden space-y-6">
+            <div class="bg-gradient-to-br from-sky-900 via-teal-900 to-emerald-900 text-white rounded-2xl p-6 shadow-md border border-teal-700/60">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1 max-w-2xl">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                            PC + Delivery Boy Mobile Live Sync
+                        </span>
+                        <h2 class="text-xl font-bold">Multi-Device Live Sync (ઓનલાઈન + ઓફલાઈન)</h2>
+                        <p class="text-xs text-sky-100 leading-relaxed">
+                            તમારા PC અને Delivery Boy ના મોબાઈલમાં નીચેનો <strong>Plant Sync Code</strong> એકસરખો રાખો.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-sky-200 mb-1">Plant Sync Code:</label>
+                            <input type="text" id="sync-room-code" value="priya-ro-plant-01" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-sm focus:outline-none w-full sm:w-48">
+                        </div>
+                        <button type="button" onclick="connectLiveSync()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow transition">
+                            Connect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <h2 class="text-lg font-bold text-slate-800 mb-1">RO Plant Profile, Security PIN & Bank Details</h2>
+                <p class="text-xs text-slate-500 mb-6">અહીં સેવ કરેલી બધી માહિતી, Logo અને UPI QR Code તમારા GST અને Non-GST બંને બિલમાં ઓટોમેટિક છપાઈને આવશે.</p>
+
+                <form onsubmit="savePlantProfile(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-extrabold text-amber-900">🔐 Owner Admin Security PIN (તમારો ગુપ્ત PIN)</p>
+                            <p class="text-[11px] text-amber-700">Delivery Boy આ PIN વગર કોઈ એન્ટ્રી Delete કે ગ્રાહક Edit કરી શકશે નહીં.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="set-admin-pin" maxlength="8" inputmode="numeric" placeholder="1234" class="w-32 px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-center font-mono font-extrabold text-base text-slate-900 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="preview-logo" src="" alt="Logo" class="hidden w-full h-full object-contain">
+                                <span id="placeholder-logo" class="text-[10px] text-slate-400 text-center px-1">No Logo</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-700">1. RO Plant Logo</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition">
+                                        📷 Upload Logo
+                                        <input type="file" accept="image/*" onchange="handleBrandImageUpload(event, 'logo')" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="clearBrandImage('logo')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium transition">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="preview-qr" src="" alt="QR" class="hidden w-full h-full object-contain">
+                                <span id="placeholder-qr" class="text-[10px] text-slate-400 text-center px-1">No QR</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-700">2. UPI Payment QR Code</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                                        📲 Upload QR Code
+                                        <input type="file" accept="image/*" onchange="handleBrandImageUpload(event, 'qr')" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="clearBrandImage('qr')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium transition">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plant / Company Name</label>
+                        <input type="text" id="set-plant-name" value="Priya Mineral Water" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline / Slogan</label>
+                        <input type="text" id="set-plant-tagline" value="Pure & Hygienic RO Drinking Water" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Your GST Number (GSTIN)</label>
+                        <input type="text" id="set-plant-gst" placeholder="e.g., 24AABCP1234F1Z5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plant Email ID (ઈમેઈલ)</label>
+                        <input type="email" id="set-plant-email" placeholder="e.g., priyamineralwater@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <!-- Contact Person 1 & 2 (Name + Number side-by-side) -->
+                    <div class="md:col-span-2 bg-sky-50/70 p-4 rounded-2xl border border-sky-200/80 space-y-3">
+                        <p class="text-xs font-extrabold text-sky-900">📞 Contact Persons (2 વ્યક્તિના નામ અને મોબાઈલ નંબર)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Person 1 Name (વ્યક્તિ 1 નું નામ)</label>
+                                <input type="text" id="set-contact1-name" placeholder="e.g., Rajeshbhai Patel" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Person 1 Contact Number (નંબર 1)</label>
+                                <input type="tel" id="set-contact1-phone" placeholder="e.g., +91 98250 11111" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Person 2 Name (વ્યક્તિ 2 નું નામ)</label>
+                                <input type="text" id="set-contact2-name" placeholder="e.g., Maheshbhai Patel" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Person 2 Contact Number (નંબર 2)</label>
+                                <input type="tel" id="set-contact2-phone" placeholder="e.g., +91 98250 22222" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">RO Plant Full Address (સરનામું)</label>
+                        <input type="text" id="set-plant-address" placeholder="Plot No, GIDC / Road, City, Gujarat - PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <!-- Separate Bank Details & 2 UPI IDs -->
+                    <div class="md:col-span-2 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200/80 space-y-3">
+                        <p class="text-xs font-extrabold text-indigo-950">🏦 Bank Account & 2 UPI IDs (બિલમાં છપાશે)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Bank Name (બેંકનું નામ)</label>
+                                <input type="text" id="set-bank-name" placeholder="e.g., State Bank of India" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Account Number (ખાતા નંબર)</label>
+                                <input type="text" id="set-bank-ac" placeholder="e.g., 123456789012" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">IFSC Code (IFSC કોડ)</label>
+                                <input type="text" id="set-bank-ifsc" placeholder="e.g., SBIN0001234" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI ID 1 (GPay / PhonePe / Paytm)</label>
+                                <input type="text" id="set-upi-1" placeholder="e.g., priyamineralwater@okaxis" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI ID 2 (Optional બીજું UPI ID)</label>
+                                <input type="text" id="set-upi-2" placeholder="e.g., 9825011111@ybl" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 flex flex-wrap justify-between items-center gap-3 pt-2">
+                        <button type="button" onclick="clearAllDataConfirm()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs border border-red-200 transition">
+                            ⚠️ Reset All Data
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm shadow transition">
+                            💾 Save Plant Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Application JavaScript Logic -->
+    <script>
+        const STORAGE_KEY = 'priya_mineral_water_v2';
+        let isAdminMode = false;
+
+        let customers = [];
+        let entries = [];
+        let payments = [];
+        let cashSales = [];
+        let expenses = [];
+        let plantProfile = {
+            name: 'Priya Mineral Water',
+            tagline: 'Pure & Hygienic RO Drinking Water',
+            gst: '',
+            email: '',
+            contact1Name: '',
+            contact1Phone: '',
+            contact2Name: '',
+            contact2Phone: '',
+            contact: '',
+            address: '',
+            bankName: '',
+            bankAc: '',
+            bankIfsc: '',
+            upi1: '',
+            upi2: '',
+            bank: '',
+            logoData: '',
+            qrData: '',
+            syncCode: 'priya-ro-plant-01',
+            adminPin: '1234'
+        };
+
+        function getFormattedPlantContacts() {
+            const parts = [];
+            if (plantProfile.contact1Name || plantProfile.contact1Phone) {
+                const c1 = [plantProfile.contact1Name, plantProfile.contact1Phone].filter(Boolean).join(': ');
+                parts.push(c1);
+            }
+            if (plantProfile.contact2Name || plantProfile.contact2Phone) {
+                const c2 = [plantProfile.contact2Name, plantProfile.contact2Phone].filter(Boolean).join(': ');
+                parts.push(c2);
+            }
+            if (parts.length === 0 && plantProfile.contact) {
+                parts.push(plantProfile.contact);
+            }
+            if (plantProfile.email) {
+                parts.push(`Email: ${plantProfile.email}`);
+            }
+            return parts.join('  |  ');
+        }
+
+        function getFormattedBankAndUpi() {
+            const lines = [];
+            if (plantProfile.bankName) lines.push(`Bank Name: ${plantProfile.bankName}`);
+            if (plantProfile.bankAc) lines.push(`A/c No: ${plantProfile.bankAc}`);
+            if (plantProfile.bankIfsc) lines.push(`IFSC Code: ${plantProfile.bankIfsc}`);
+            if (plantProfile.upi1) lines.push(`UPI ID 1: ${plantProfile.upi1}`);
+            if (plantProfile.upi2) lines.push(`UPI ID 2: ${plantProfile.upi2}`);
+            if (lines.length === 0 && plantProfile.bank) {
+                return plantProfile.bank;
+            }
+            return lines.join('\n');
+        }
+
+        function toggleAppMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('app-menu-dropdown');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function closeAppMenu() {
+            const menu = document.getElementById('app-menu-dropdown');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function selectMenuTab(tabName) {
+            closeAppMenu();
+            switchTab(tabName);
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('app-menu-dropdown');
+            const btn = document.getElementById('three-dot-btn');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Owner Admin vs Delivery Boy Role Lock System
+        function handleRoleToggle() {
+            if (isAdminMode) {
+                isAdminMode = false;
+                applyRoleUI();
+                showToast('🔒 Delivery Boy Mode ચાલુ — Edit અને Delete સુરક્ષિત રીતે લોક થઈ ગયા છે.', 'info');
+            } else {
+                const modal = document.getElementById('admin-pin-modal');
+                const input = document.getElementById('admin-pin-input');
+                if (input) input.value = '';
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    setTimeout(() => input && input.focus(), 100);
+                }
+            }
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-pin-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function submitAdminPin(e) {
+            e.preventDefault();
+            const entered = (document.getElementById('admin-pin-input')?.value || '').trim();
+            const validPin = (plantProfile.adminPin || '1234').trim();
+            if (entered === validPin) {
+                isAdminMode = true;
+                closeAdminModal();
+                applyRoleUI();
+                showToast('🔓 Owner Admin Mode ખૂલી ગયું છે!', 'success');
+            } else {
+                showToast('❌ ખોટો Admin PIN! ફરી પ્રયાસ કરો.', 'error');
+            }
+        }
+
+        function applyRoleUI() {
+            const roleBtn = document.getElementById('role-toggle-btn');
+            const roleIcon = document.getElementById('role-icon');
+            const roleLabel = document.getElementById('role-label');
+            const adminEls = document.querySelectorAll('.admin-only-el');
+
+            if (isAdminMode) {
+                if (roleBtn) roleBtn.className = 'flex items-center gap-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition';
+                if (roleIcon) roleIcon.textContent = '👑';
+                if (roleLabel) roleLabel.textContent = 'Admin (Lock)';
+                adminEls.forEach(el => el.classList.remove('hidden'));
+            } else {
+                if (roleBtn) roleBtn.className = 'flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition';
+                if (roleIcon) roleIcon.textContent = '🚚';
+                if (roleLabel) roleLabel.textContent = 'Delivery Mode';
+                adminEls.forEach(el => el.classList.add('hidden'));
+
+                const activeView = ['daily', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings'].find(t => {
+                    const sec = document.getElementById(`view-${t}`);
+                    return sec && !sec.classList.contains('hidden');
+                });
+                if (activeView === 'settings' || activeView === 'hisab') switchTab('daily');
+                if (document.getElementById('cust-id')?.value) resetCustomerForm();
+            }
+
+            // Lock dates to today for Delivery Boy
+            ['entry-date', 'pay-date', 'full-cash-date', 'exp-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (!isAdminMode) {
+                        el.value = getTodayStr();
+                        el.disabled = true;
+                    } else {
+                        el.disabled = false;
+                    }
+                }
+            });
+
+            window.refreshAllViews();
+        }
+
+        // Load & Save Data
+        function loadLocalData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.customers)) customers = parsed.customers;
+                    if (Array.isArray(parsed.entries)) entries = parsed.entries;
+                    if (Array.isArray(parsed.payments)) payments = parsed.payments;
+                    if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
+                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                    if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile };
+                }
+            } catch (e) {
+                console.error('Local load error:', e);
+            }
+        }
+
+        window.saveLocalOnly = function() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    customers,
+                    entries,
+                    payments,
+                    cashSales,
+                    expenses,
+                    plantProfile
+                }));
+            } catch (e) {
+                console.error('Local save error:', e);
+            }
+        };
+
+        function persistData() {
+            window.saveLocalOnly();
+            if (typeof window.pushToCloudSync === 'function') {
+                window.pushToCloudSync({
+                    customers,
+                    entries,
+                    payments,
+                    cashSales,
+                    expenses,
+                    plantProfile
+                });
+            }
+        }
+
+        // Toast & Confirm Helpers
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-sky-700 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.success} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            document.getElementById('confirm-cancel-btn').onclick = cleanup;
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function getTodayStr() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function getCurrentMonthStr() {
+            return getTodayStr().slice(0, 7);
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        function formatMonthName(monthStr) {
+            if (!monthStr) return '';
+            const [year, month] = monthStr.split('-');
+            const date = new Date(year, parseInt(month, 10) - 1, 1);
+            return date.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+        }
+
+        function cleanPhoneForWhatsApp(phone) {
+            let digits = (phone || '').replace(/\D/g, '');
+            if (digits.length === 10) digits = '91' + digits;
+            return digits;
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            if ((tabName === 'settings' || tabName === 'hisab') && !isAdminMode) {
+                showToast('આ વિભાગ ખોલવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+
+            const tabLabels = {
+                daily: '📝 Daily Entry (રોજની એન્ટ્રી)',
+                cashsale: '💵 Plant Cash Sale (રોકડ વેચાણ)',
+                customerlist: '📋 All Customers List (ગ્રાહક યાદી)',
+                customers: '➕ Add / Edit Customer (નવો ગ્રાહક)',
+                billing: '🧾 Monthly Bill (GST / Non-GST)',
+                payments: '💰 Payment Jama (પેમેન્ટ જમા)',
+                expenses: '🛠️ Plant Kharcho / Maintenance',
+                hisab: '📊 Owner Hisab & Profit (હિસાબ)',
+                settings: '⚙️ Plant Profile, PIN & Sync'
+            };
+            const subEl = document.getElementById('current-view-subtitle');
+            if (subEl && tabLabels[tabName]) subEl.textContent = tabLabels[tabName];
+
+            const tabs = ['daily', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings'];
+            tabs.forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const btnEl = document.getElementById(`tab-${t}`);
+                if (viewEl) {
+                    if (t === tabName) viewEl.classList.remove('hidden');
+                    else viewEl.classList.add('hidden');
+                }
+                if (btnEl) {
+                    if (t === tabName) {
+                        btnEl.classList.add('bg-sky-50', 'text-sky-900', 'font-bold');
+                        btnEl.classList.remove('text-slate-700', 'font-semibold');
+                    } else {
+                        btnEl.classList.remove('bg-sky-50', 'text-sky-900', 'font-bold');
+                        btnEl.classList.add('text-slate-700', 'font-semibold');
+                    }
+                }
+            });
+
+            if (tabName === 'daily') {
+                renderDailyEntryBoard();
+                renderTodayEntriesTable();
+            } else if (tabName === 'cashsale') {
+                renderCashSalesTable();
+            } else if (tabName === 'customerlist') {
+                renderCustomersTable();
+            } else if (tabName === 'billing') {
+                populateCustomerSelects();
+                generateMonthlyBill();
+            } else if (tabName === 'payments') {
+                populateCustomerSelects();
+                renderPaymentsTable();
+            } else if (tabName === 'expenses') {
+                renderExpensesTable();
+            } else if (tabName === 'hisab') {
+                renderOwnerHisab();
+            } else if (tabName === 'settings') {
+                loadSettingsForm();
+            }
+        }
+
+        // Balance Calculations
+        function getCustomerLedger(customerId, upToMonth = null) {
+            const cust = customers.find(c => c.id === customerId);
+            if (!cust) return { opening: 0, totalBilled: 0, totalPaid: 0, netBalance: 0 };
+
+            let totalBilled = 0;
+            entries.filter(e => e.customerId === customerId).forEach(e => {
+                if (!upToMonth || e.date.slice(0, 7) <= upToMonth) {
+                    const base = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
+                    const gstFactor = cust.gstType === 'GST' ? 1.18 : 1.0;
+                    totalBilled += base * gstFactor;
+                }
+            });
+
+            let totalPaid = 0;
+            payments.filter(p => p.customerId === customerId).forEach(p => {
+                if (!upToMonth || p.date.slice(0, 7) <= upToMonth) {
+                    totalPaid += (parseFloat(p.amount) || 0);
+                }
+            });
+
+            const opening = parseFloat(cust.openingBal) || 0;
+            const netBalance = opening + totalBilled - totalPaid;
+            return { opening, totalBilled, totalPaid, netBalance };
+        }
+
+        function updateDashboardStats() {
+            const today = getTodayStr();
+            const todayEntries = entries.filter(e => e.date === today);
+            const todayCashList = cashSales.filter(cs => cs.date === today);
+
+            let todayJars = 0;
+            let todayLitres = 0;
+
+            todayEntries.forEach(e => {
+                if (e.type === 'JAR') todayJars += parseFloat(e.qty) || 0;
+                if (e.type === 'LITRE') todayLitres += parseFloat(e.qty) || 0;
+            });
+
+            let todayCashTotal = 0;
+            todayCashList.forEach(cs => {
+                if (cs.type === 'JAR') todayJars += parseFloat(cs.qty) || 0;
+                if (cs.type === 'LITRE') todayLitres += parseFloat(cs.qty) || 0;
+                todayCashTotal += parseFloat(cs.amount) || 0;
+            });
+
+            const elCust = document.getElementById('stat-total-customers');
+            const elJars = document.getElementById('stat-today-jars');
+            const elLitres = document.getElementById('stat-today-litres');
+            const elCash = document.getElementById('stat-today-cash-sale');
+
+            if (elCust) elCust.textContent = customers.length;
+            if (elJars) elJars.textContent = todayJars;
+            if (elLitres) elLitres.textContent = `${todayLitres} L`;
+            if (elCash) elCash.textContent = `₹${todayCashTotal.toFixed(0)}`;
+        }
+
+        // Plant Counter Cash Sale Functions
+        function calcQuickCashAmount() {
+            const type = document.getElementById('quick-cash-type')?.value || 'JAR';
+            const rateEl = document.getElementById('quick-cash-rate');
+            const qty = parseFloat(document.getElementById('quick-cash-qty')?.value) || 0;
+            if (rateEl && rateEl.dataset.lastType !== type) {
+                rateEl.value = type === 'JAR' ? '20' : '2';
+                rateEl.dataset.lastType = type;
+            }
+            const rate = parseFloat(rateEl?.value) || 0;
+            const amtEl = document.getElementById('quick-cash-amount');
+            if (amtEl) amtEl.value = qty > 0 ? (qty * rate).toFixed(0) : '';
+        }
+
+        function saveQuickCashSale(e) {
+            e.preventDefault();
+            const date = isAdminMode
+                ? (document.getElementById('entry-date')?.value || getTodayStr())
+                : getTodayStr();
+            const type = document.getElementById('quick-cash-type')?.value || 'JAR';
+            const qty = parseFloat(document.getElementById('quick-cash-qty')?.value) || 0;
+            const rate = parseFloat(document.getElementById('quick-cash-rate')?.value) || 0;
+            const amount = parseFloat(document.getElementById('quick-cash-amount')?.value) || (qty * rate);
+
+            if (qty <= 0 || amount <= 0) {
+                showToast('કૃપા કરીને સાચો જથ્થો અને રોકડ રકમ નાખો!', 'error');
+                return;
+            }
+
+            cashSales.push({
+                id: 'cs_' + Date.now(),
+                date,
+                type,
+                qty,
+                rate,
+                amount,
+                note: 'Plant Counter Cash Sale'
+            });
+
+            persistData();
+            document.getElementById('quick-cash-qty').value = '';
+            document.getElementById('quick-cash-amount').value = '';
+            window.refreshAllViews();
+            showToast(`💵 ₹${amount} રોકડ વેચાણ (Cash Sale) જમા થઈ ગયું!`);
+        }
+
+        function calcFullCashAmount() {
+            const type = document.getElementById('full-cash-type')?.value || 'JAR';
+            const rateEl = document.getElementById('full-cash-rate');
+            const qty = parseFloat(document.getElementById('full-cash-qty')?.value) || 0;
+            if (rateEl && rateEl.dataset.lastType !== type) {
+                rateEl.value = type === 'JAR' ? '20' : '2';
+                rateEl.dataset.lastType = type;
+            }
+            const rate = parseFloat(rateEl?.value) || 0;
+            const amtEl = document.getElementById('full-cash-amount');
+            if (amtEl) amtEl.value = qty > 0 ? (qty * rate).toFixed(0) : '';
+        }
+
+        function saveFullCashSale(e) {
+            e.preventDefault();
+            const date = isAdminMode
+                ? (document.getElementById('full-cash-date')?.value || getTodayStr())
+                : getTodayStr();
+            const type = document.getElementById('full-cash-type')?.value || 'JAR';
+            const qty = parseFloat(document.getElementById('full-cash-qty')?.value) || 0;
+            const rate = parseFloat(document.getElementById('full-cash-rate')?.value) || 0;
+            const amount = parseFloat(document.getElementById('full-cash-amount')?.value) || (qty * rate);
+            const note = (document.getElementById('full-cash-note')?.value || '').trim();
+
+            if (qty <= 0 || amount <= 0) {
+                showToast('કૃપા કરીને સાચો જથ્થો અને રકમ નાખો!', 'error');
+                return;
+            }
+
+            cashSales.push({
+                id: 'cs_' + Date.now(),
+                date,
+                type,
+                qty,
+                rate,
+                amount,
+                note: note || 'Plant Counter Cash Sale'
+            });
+
+            persistData();
+            document.getElementById('full-cash-qty').value = '';
+            document.getElementById('full-cash-amount').value = '';
+            document.getElementById('full-cash-note').value = '';
+            window.refreshAllViews();
+            showToast(`💵 ₹${amount} રોકડ વેચાણ સેવ થઈ ગયું!`);
+        }
+
+        function deleteCashSale(id) {
+            if (!isAdminMode) {
+                showToast('રોકડ વેચાણ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            showConfirm('Delete Cash Sale?', 'શું તમે આ રોકડ વેચાણની એન્ટ્રી ડિલીટ કરવા માંગો છો?', () => {
+                cashSales = cashSales.filter(cs => cs.id !== id);
+                persistData();
+                window.refreshAllViews();
+                showToast('Cash sale deleted', 'info');
+            });
+        }
+
+        function renderCashSalesTable() {
+            const tbody = document.getElementById('cash-sales-table-body');
+            if (!tbody) return;
+
+            const today = getTodayStr();
+            const todayTotal = cashSales.filter(cs => cs.date === today).reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
+            const allTotal = cashSales.reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
+
+            const tEl = document.getElementById('cash-reg-today');
+            const aEl = document.getElementById('cash-reg-all');
+            if (tEl) tEl.textContent = `₹${todayTotal.toFixed(2)}`;
+            if (aEl) aEl.textContent = `₹${allTotal.toFixed(2)}`;
+
+            const sorted = [...cashSales].sort((a, b) => b.date.localeCompare(a.date));
+            tbody.innerHTML = '';
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">હજુ સુધી કોઈ રોકડ વેચાણ (Cash Sale) નોંધાયેલ નથી.</td></tr>`;
+                return;
+            }
+
+            sorted.forEach(cs => {
+                const unitLabel = cs.type === 'JAR' ? '20L Jars' : 'Litres';
+                tbody.innerHTML += `
+                    <tr class="hover:bg-emerald-50/40">
+                        <td class="py-3 px-4 text-slate-600 font-medium">${formatDisplayDate(cs.date)}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-semibold ${cs.type === 'JAR' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${unitLabel}</span></td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${cs.qty}</td>
+                        <td class="py-3 px-4 text-slate-600">₹${cs.rate}</td>
+                        <td class="py-3 px-4 text-slate-500 text-xs">${cs.note || '-'}</td>
+                        <td class="py-3 px-4 font-extrabold text-emerald-700">₹${(parseFloat(cs.amount) || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right">
+                            ${isAdminMode
+                                ? `<button onclick="deleteCashSale('${cs.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
+                                : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Customer Form & Excel CSV Import/Export
+        function toggleGstInput() {
+            const type = document.getElementById('cust-gst-type').value;
+            const wrapper = document.getElementById('gst-number-wrapper');
+            if (type === 'GST') wrapper.classList.remove('hidden');
+            else wrapper.classList.add('hidden');
+        }
+
+        function updateRateVisibility() {
+            const supply = document.getElementById('cust-supply-type').value;
+            const jarWrap = document.getElementById('rate-jar-wrapper');
+            const litWrap = document.getElementById('rate-litre-wrapper');
+
+            if (supply === 'JAR') {
+                jarWrap.classList.remove('hidden');
+                litWrap.classList.add('hidden');
+            } else if (supply === 'LITRE') {
+                jarWrap.classList.add('hidden');
+                litWrap.classList.remove('hidden');
+            } else {
+                jarWrap.classList.remove('hidden');
+                litWrap.classList.remove('hidden');
+            }
+        }
+
+        function saveCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('cust-id').value;
+            if (id && !isAdminMode) {
+                showToast('જૂના ગ્રાહકની માહિતી Edit કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+
+            const name = document.getElementById('cust-name').value.trim();
+            const contact = document.getElementById('cust-contact').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const email = document.getElementById('cust-email').value.trim();
+            const gstType = document.getElementById('cust-gst-type').value;
+            const gstin = document.getElementById('cust-gstin').value.trim().toUpperCase();
+            const supplyType = document.getElementById('cust-supply-type').value;
+            const rateJar = parseFloat(document.getElementById('cust-rate-jar').value) || 0;
+            const rateLitre = parseFloat(document.getElementById('cust-rate-litre').value) || 0;
+            const openingBal = parseFloat(document.getElementById('cust-opening-bal').value) || 0;
+            const address = document.getElementById('cust-address').value.trim();
+
+            if (!name || !phone) {
+                showToast('કૃપા કરીને ગ્રાહકનું નામ અને મોબાઈલ નંબર નાખો!', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = customers.findIndex(c => c.id === id);
+                if (idx !== -1) {
+                    customers[idx] = { ...customers[idx], name, contact, phone, email, gstType, gstin, supplyType, rateJar, rateLitre, openingBal, address };
+                    showToast('ગ્રાહકની વિગત અપડેટ થઈ ગઈ!');
+                }
+            } else {
+                customers.push({
+                    id: 'cust_' + Date.now(),
+                    name,
+                    contact,
+                    phone,
+                    email,
+                    gstType,
+                    gstin,
+                    supplyType,
+                    rateJar,
+                    rateLitre,
+                    openingBal,
+                    address
+                });
+                showToast('નવો ગ્રાહક ઉમેરાઈ ગયો!');
+            }
+
+            persistData();
+            resetCustomerForm();
+            window.refreshAllViews();
+        }
+
+        function editCustomer(id) {
+            if (!isAdminMode) {
+                showToast('ગ્રાહકની વિગત Edit કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            const c = customers.find(cust => cust.id === id);
+            if (!c) return;
+
+            document.getElementById('cust-id').value = c.id;
+            document.getElementById('cust-name').value = c.name;
+            document.getElementById('cust-contact').value = c.contact || '';
+            document.getElementById('cust-phone').value = c.phone;
+            document.getElementById('cust-email').value = c.email || '';
+            document.getElementById('cust-gst-type').value = c.gstType;
+            document.getElementById('cust-gstin').value = c.gstin || '';
+            document.getElementById('cust-supply-type').value = c.supplyType;
+            document.getElementById('cust-rate-jar').value = c.rateJar;
+            document.getElementById('cust-rate-litre').value = c.rateLitre;
+            document.getElementById('cust-opening-bal').value = c.openingBal || 0;
+            document.getElementById('cust-address').value = c.address || '';
+
+            toggleGstInput();
+            updateRateVisibility();
+
+            document.getElementById('customer-form-title').textContent = `Edit Customer: ${c.name}`;
+            document.getElementById('save-customer-btn').textContent = '✅ Update Customer';
+            switchTab('customers');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteCustomer(id) {
+            if (!isAdminMode) {
+                showToast('ગ્રાહક Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            showConfirm('Delete Customer?', 'શું તમે આ ગ્રાહકને ડિલીટ કરવા માંગો છો?', () => {
+                customers = customers.filter(c => c.id !== id);
+                persistData();
+                window.refreshAllViews();
+                showToast('ગ્રાહક ડિલીટ થઈ ગયો.', 'info');
+            });
+        }
+
+        function resetCustomerForm() {
+            document.getElementById('customer-form').reset();
+            document.getElementById('cust-id').value = '';
+            document.getElementById('cust-rate-jar').value = '25';
+            document.getElementById('cust-rate-litre').value = '2';
+            document.getElementById('cust-opening-bal').value = '0';
+            toggleGstInput();
+            updateRateVisibility();
+            document.getElementById('customer-form-title').textContent = 'Add New Customer / Company (નવો ગ્રાહક ઉમેરો)';
+            document.getElementById('save-customer-btn').textContent = '💾 Save Customer (સેવ કરો)';
+        }
+
+        function downloadCustomerExcelForm() {
+            const headers = [
+                'Sr No',
+                'Company / Customer Name (નામ)*',
+                'Contact Person Name (વ્યક્તિનું નામ)',
+                'WhatsApp Mobile Number (મોબાઈલ)*',
+                'Email ID (ઈમેઈલ)',
+                'Billing Type (GST / NON_GST)',
+                'Customer GST Number (GSTIN)',
+                'Supply Type (JAR / LITRE / BOTH)',
+                'Rate Per 20L Jar (₹)',
+                'Rate Per Litre (₹)',
+                'Opening Pending Balance (₹)',
+                'Delivery Address (સરનામું)'
+            ];
+            const sample1 = [
+                '1',
+                'Shree Krishna Industries',
+                'Rameshbhai Patel',
+                '9825012345',
+                'accounts@krishnaind.com',
+                'GST',
+                '24AABCU9603R1ZM',
+                'JAR',
+                '25',
+                '0',
+                '0',
+                'Plot 45, GIDC Phase 2, Ahmedabad'
+            ];
+            const sample2 = [
+                '2',
+                'Patel Medical Store',
+                'Maheshbhai',
+                '9879012345',
+                'patelmed@gmail.com',
+                'NON_GST',
+                '',
+                'BOTH',
+                '25',
+                '2',
+                '500',
+                'Shop 12, Station Road, Anand'
+            ];
+            const csvString = '\uFEFF' + [headers, sample1, sample2]
+                .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Priya_Mineral_Water_Customer_Form.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 Customer Excel Form (.CSV) ડાઉનલોડ થઈ ગયું!');
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"' && line[i + 1] === '"') {
+                    current += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function importCustomerExcelForm(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result.replace(/^\uFEFF/, '');
+                    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) {
+                        showToast('❌ ફાઈલમાં કોઈ ગ્રાહકનો ડેટા મળ્યો નથી!', 'error');
+                        return;
+                    }
+                    let addedCount = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCSVLine(lines[i]);
+                        if (cols.length < 4) continue;
+                        const name = (cols[1] || '').trim();
+                        const contact = (cols[2] || '').trim();
+                        const phone = (cols[3] || '').trim();
+                        if (!name || !phone) continue;
+
+                        const email = (cols[4] || '').trim();
+                        const rawGstType = (cols[5] || 'NON_GST').toUpperCase();
+                        const gstType = rawGstType.includes('GST') && !rawGstType.includes('NON') ? 'GST' : 'NON_GST';
+                        const gstin = (cols[6] || '').trim().toUpperCase();
+                        const rawSupply = (cols[7] || 'JAR').toUpperCase();
+                        const supplyType = ['JAR', 'LITRE', 'BOTH'].includes(rawSupply) ? rawSupply : 'JAR';
+                        const rateJar = parseFloat(cols[8]) || 25;
+                        const rateLitre = parseFloat(cols[9]) || 2;
+                        const openingBal = parseFloat(cols[10]) || 0;
+                        const address = (cols[11] || '').trim();
+
+                        customers.push({
+                            id: 'cust_' + Date.now() + '_' + i,
+                            name,
+                            contact,
+                            phone,
+                            email,
+                            gstType,
+                            gstin,
+                            supplyType,
+                            rateJar,
+                            rateLitre,
+                            openingBal,
+                            address
+                        });
+                        addedCount++;
+                    }
+                    if (addedCount > 0) {
+                        persistData();
+                        window.refreshAllViews();
+                        showToast(`✅ Excel માંથી ${addedCount} નવા ગ્રાહકો ઉમેરાઈ ગયા!`);
+                    } else {
+                        showToast('⚠️ કોઈ નવો ગ્રાહક ઉમેરાયો નથી. Name અને Mobile તપાસો.', 'error');
+                    }
+                } catch (err) {
+                    showToast('❌ Excel CSV વાંચવામાં ભૂલ આવી!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function renderCustomersTable() {
+            const tbody = document.getElementById('customers-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('customer-search')?.value || '').toLowerCase();
+
+            const filtered = customers.filter(c =>
+                c.name.toLowerCase().includes(search) ||
+                (c.phone || '').includes(search) ||
+                (c.gstin || '').toLowerCase().includes(search) ||
+                (c.contact || '').toLowerCase().includes(search)
+            );
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">કોઈ ગ્રાહક મળ્યો નથી.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(c => {
+                const ledger = getCustomerLedger(c.id);
+                let rateText = '';
+                if (c.supplyType === 'JAR') rateText = `20L Jar: ₹${c.rateJar}`;
+                else if (c.supplyType === 'LITRE') rateText = `Litre: ₹${c.rateLitre}`;
+                else rateText = `Jar: ₹${c.rateJar} | Litre: ₹${c.rateLitre}`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-slate-800">${c.name}</p>
+                            <p class="text-xs text-slate-500">${c.contact ? c.contact + ' • ' : ''}${c.address || ''}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-medium text-slate-700">📞 ${c.phone}</p>
+                            <p class="text-xs text-slate-500">${c.email || '-'}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.gstType === 'GST' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}">
+                                ${c.gstType === 'GST' ? 'GST (18%)' : 'Non-GST'}
+                            </span>
+                            ${c.gstin ? `<p class="text-xs font-mono text-slate-600 mt-1">${c.gstin}</p>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${rateText}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold ${ledger.netBalance > 0 ? 'text-amber-700' : 'text-emerald-700'}">
+                                ₹${ledger.netBalance.toFixed(2)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right space-x-2">
+                            ${isAdminMode
+                                ? `<button onclick="editCustomer('${c.id}')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-semibold transition">✏️ Edit</button>
+                                   <button onclick="deleteCustomer('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Delete</button>`
+                                : `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-semibold">👁️ View Only</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Daily Entry Board
+        function renderDailyEntryBoard() {
+            const grid = document.getElementById('daily-entry-grid');
+            const banner = document.getElementById('no-customers-banner');
+            const dateStr = isAdminMode
+                ? (document.getElementById('entry-date')?.value || getTodayStr())
+                : getTodayStr();
+            const search = (document.getElementById('daily-search-input')?.value || '').toLowerCase();
+
+            if (!grid || !banner) return;
+
+            if (customers.length === 0) {
+                banner.classList.remove('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+            banner.classList.add('hidden');
+            grid.innerHTML = '';
+
+            const filteredCustomers = customers.filter(c =>
+                c.name.toLowerCase().includes(search) ||
+                (c.phone || '').includes(search) ||
+                (c.address || '').toLowerCase().includes(search)
+            );
+
+            filteredCustomers.forEach(c => {
+                const dayEntries = entries.filter(e => e.customerId === c.id && e.date === dateStr);
+                const todayJarTotal = dayEntries.filter(e => e.type === 'JAR').reduce((s, e) => s + (parseFloat(e.qty) || 0), 0);
+                const todayLitreTotal = dayEntries.filter(e => e.type === 'LITRE').reduce((s, e) => s + (parseFloat(e.qty) || 0), 0);
+
+                const showJar = c.supplyType === 'JAR' || c.supplyType === 'BOTH';
+                const showLitre = c.supplyType === 'LITRE' || c.supplyType === 'BOTH';
+
+                grid.innerHTML += `
+                    <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200 hover:border-sky-300 transition flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
+                                    <p class="text-xs text-slate-500">📞 ${c.phone} ${c.gstType === 'GST' ? '• <span class="text-indigo-700 font-semibold">GST</span>' : ''}</p>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${todayJarTotal > 0 || todayLitreTotal > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/70 text-slate-600'}">
+                                    ${todayJarTotal > 0 ? `${todayJarTotal} Jar ` : ''}${todayLitreTotal > 0 ? `${todayLitreTotal} L` : ''}${todayJarTotal === 0 && todayLitreTotal === 0 ? '0 Entry' : ''}
+                                </span>
+                            </div>
+
+                            <div class="mt-3 space-y-2">
+                                ${showJar ? `
+                                <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-700">🚰 20L Jar (જાર)</p>
+                                        <p class="text-[11px] text-slate-500">Rate: ₹${c.rateJar} / Jar</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" min="0" step="1" id="input-jar-${c.id}" placeholder="Qty" class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                        <button onclick="addDailyEntry('${c.id}', 'JAR')" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">+ Add</button>
+                                    </div>
+                                </div>` : ''}
+
+                                ${showLitre ? `
+                                <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-700">💧 Chhutak Litre (લિટર)</p>
+                                        <p class="text-[11px] text-slate-500">Rate: ₹${c.rateLitre} / L</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" min="0" step="0.5" id="input-litre-${c.id}" placeholder="Ltr" class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                        <button onclick="addDailyEntry('${c.id}', 'LITRE')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">+ Add</button>
+                                    </div>
+                                </div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-500">Instant Delivery SMS:</span>
+                            <button onclick="sendDailyWhatsApp('${c.id}')" class="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition">
+                                <span>📲 WhatsApp SMS</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addDailyEntry(customerId, type) {
+            const cust = customers.find(c => c.id === customerId);
+            if (!cust) return;
+
+            const dateStr = isAdminMode
+                ? (document.getElementById('entry-date')?.value || getTodayStr())
+                : getTodayStr();
+            const inputId = type === 'JAR' ? `input-jar-${customerId}` : `input-litre-${customerId}`;
+            const inputEl = document.getElementById(inputId);
+            const qty = parseFloat(inputEl.value);
+
+            if (!qty || qty <= 0) {
+                showToast('કૃપા કરીને સાચો જથ્થો (Quantity) નાખો!', 'error');
+                return;
+            }
+
+            const rate = type === 'JAR' ? (parseFloat(cust.rateJar) || 0) : (parseFloat(cust.rateLitre) || 0);
+
+            entries.push({
+                id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                customerId,
+                date: dateStr,
+                type,
+                qty,
+                rate
+            });
+
+            inputEl.value = '';
+            persistData();
+            window.refreshAllViews();
+            showToast(`${cust.name}: ${qty} ${type === 'JAR' ? 'Jar' : 'Litre'} એન્ટ્રી સેવ થઈ!`);
+        }
+
+        function deleteEntry(entryId) {
+            if (!isAdminMode) {
+                showToast('એન્ટ્રી Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            showConfirm('Delete Entry?', 'શું તમે આ એન્ટ્રી ડિલીટ કરવા માંગો છો?', () => {
+                entries = entries.filter(e => e.id !== entryId);
+                persistData();
+                window.refreshAllViews();
+                showToast('એન્ટ્રી ડિલીટ થઈ ગઈ.', 'info');
+            });
+        }
+
+        function renderTodayEntriesTable() {
+            const tbody = document.getElementById('today-entries-table-body');
+            const badge = document.getElementById('log-date-badge');
+            const dateStr = isAdminMode
+                ? (document.getElementById('entry-date')?.value || getTodayStr())
+                : getTodayStr();
+            if (badge) badge.textContent = formatDisplayDate(dateStr);
+            if (!tbody) return;
+
+            const filtered = entries.filter(e => e.date === dateStr);
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">આ તારીખે કોઈ એન્ટ્રી નથી.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(e => {
+                const cust = customers.find(c => c.id === e.customerId);
+                const custName = cust ? cust.name : 'Unknown Customer';
+                const amt = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
+                const unitLabel = e.type === 'JAR' ? '20L Jar' : 'Litre';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-semibold text-slate-800">${custName}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-semibold ${e.type === 'JAR' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${unitLabel}</span></td>
+                        <td class="py-3 px-4 font-bold">${e.qty}</td>
+                        <td class="py-3 px-4">₹${e.rate}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">₹${amt.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right space-x-2">
+                            <button onclick="sendDailyWhatsApp('${e.customerId}')" class="text-xs font-semibold text-emerald-700 hover:underline">WhatsApp</button>
+                            ${isAdminMode
+                                ? `<button onclick="deleteEntry('${e.id}')" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>`
+                                : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function sendDailyWhatsApp(customerId) {
+            const cust = customers.find(c => c.id === customerId);
+            if (!cust) return;
+
+            const dateStr = isAdminMode
+                ? (document.getElementById('entry-date')?.value || getTodayStr())
+                : getTodayStr();
+            const dayEntries = entries.filter(e => e.customerId === customerId && e.date === dateStr);
+
+            if (dayEntries.length === 0) {
+                showToast('પહેલા આજની જાર અથવા લિટરની એન્ટ્રી (+ Add) કરો!', 'error');
+                return;
+            }
+
+            let lines = [];
+            let dayTotal = 0;
+            dayEntries.forEach(e => {
+                const sub = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
+                dayTotal += sub;
+                const label = e.type === 'JAR' ? '20L Water Jar' : 'Chhutak Water (Litre)';
+                lines.push(`• ${label}: *${e.qty}* x ₹${e.rate} = *₹${sub.toFixed(2)}*`);
+            });
+
+            if (cust.gstType === 'GST') {
+                const gstAmt = dayTotal * 0.18;
+                lines.push(`• GST (18%): ₹${gstAmt.toFixed(2)}`);
+                dayTotal += gstAmt;
+            }
+
+            const ledger = getCustomerLedger(customerId);
+            const msg = `*💧 ${plantProfile.name || 'Priya Mineral Water'}*\n` +
+                        `📅 Date: *${formatDisplayDate(dateStr)}*\n` +
+                        `🏢 Customer: *${cust.name}*\n\n` +
+                        `*Today's Water Delivery:*\n` +
+                        `${lines.join('\n')}\n\n` +
+                        `💰 Today's Total: *₹${dayTotal.toFixed(2)}*\n` +
+                        `📊 Total Pending Balance: *₹${ledger.netBalance.toFixed(2)}*\n\n` +
+                        `Thank you! 🙏`;
+
+            const waPhone = cleanPhoneForWhatsApp(cust.phone);
+            const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        // Monthly Billing (GST & Non-GST)
+        function populateCustomerSelects() {
+            const billSelect = document.getElementById('bill-customer-select');
+            const paySelect = document.getElementById('pay-customer-select');
+            const currentBillVal = billSelect ? billSelect.value : '';
+            const currentPayVal = paySelect ? paySelect.value : '';
+
+            if (billSelect) {
+                billSelect.innerHTML = `<option value="">-- ગ્રાહક પસંદ કરો --</option>`;
+                customers.forEach(c => {
+                    billSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.gstType === 'GST' ? 'GST' : 'Non-GST'})</option>`;
+                });
+                billSelect.value = currentBillVal;
+            }
+
+            if (paySelect) {
+                paySelect.innerHTML = `<option value="">-- ગ્રાહક પસંદ કરો --</option>`;
+                customers.forEach(c => {
+                    const ledger = getCustomerLedger(c.id);
+                    paySelect.innerHTML += `<option value="${c.id}">${c.name} (બાકી: ₹${ledger.netBalance.toFixed(0)})</option>`;
+                });
+                paySelect.value = currentPayVal;
+            }
+        }
+
+        function onBillCustomerChange() {
+            document.getElementById('bill-format-override').value = 'AUTO';
+            generateMonthlyBill();
+        }
+
+        let currentBillSummary = null;
+
+        function generateMonthlyBill() {
+            const custId = document.getElementById('bill-customer-select')?.value;
+            const monthStr = document.getElementById('bill-month-select')?.value;
+            const overrideFmt = document.getElementById('bill-format-override')?.value || 'AUTO';
+            const billDateStr = document.getElementById('bill-date-input')?.value || getTodayStr();
+
+            const previewWrap = document.getElementById('bill-preview-wrapper');
+            const actionsBar = document.getElementById('bill-actions-bar');
+
+            if (!custId || !monthStr) {
+                if (previewWrap) previewWrap.classList.add('hidden');
+                if (actionsBar) {
+                    actionsBar.classList.add('hidden');
+                    actionsBar.classList.remove('flex');
+                }
+                return;
+            }
+
+            const cust = customers.find(c => c.id === custId);
+            if (!cust) return;
+
+            const isGst = overrideFmt === 'AUTO' ? (cust.gstType === 'GST') : (overrideFmt === 'GST');
+
+            const logoEl = document.getElementById('inv-plant-logo');
+            if (plantProfile.logoData) {
+                logoEl.src = plantProfile.logoData;
+                logoEl.classList.remove('hidden');
+            } else {
+                logoEl.classList.add('hidden');
+            }
+
+            const qrEl = document.getElementById('inv-upi-qr');
+            if (plantProfile.qrData) {
+                qrEl.src = plantProfile.qrData;
+                qrEl.classList.remove('hidden');
+            } else {
+                qrEl.classList.add('hidden');
+            }
+
+            document.getElementById('inv-badge-type').textContent = isGst ? 'TAX INVOICE (GST BILL)' : 'RETAIL BILL / INVOICE';
+            document.getElementById('inv-plant-name').textContent = (plantProfile.name || 'Priya Mineral Water').toUpperCase();
+            document.getElementById('inv-plant-tagline').textContent = plantProfile.tagline || 'Pure & Hygienic RO Drinking Water';
+            document.getElementById('inv-plant-address').textContent = plantProfile.address || '';
+            document.getElementById('inv-plant-contact').textContent = getFormattedPlantContacts();
+            document.getElementById('inv-plant-gst').textContent = isGst && plantProfile.gst ? `GSTIN: ${plantProfile.gst}` : '';
+
+            const invNum = `PMW-${monthStr.replace('-', '')}-${cust.id.slice(-4).toUpperCase()}`;
+            document.getElementById('inv-number').textContent = invNum;
+            document.getElementById('inv-date').textContent = formatDisplayDate(billDateStr);
+            document.getElementById('inv-month').textContent = formatMonthName(monthStr);
+
+            document.getElementById('inv-cust-name').textContent = cust.name;
+            document.getElementById('inv-cust-contact').textContent = cust.contact ? `Attn: ${cust.contact}` : '';
+            document.getElementById('inv-cust-address').textContent = cust.address || '';
+            document.getElementById('inv-cust-phone').textContent = `Mobile: ${cust.phone}`;
+            document.getElementById('inv-cust-email').textContent = cust.email ? `Email: ${cust.email}` : '';
+
+            const custGstBox = document.getElementById('inv-cust-gst-box');
+            if (isGst) {
+                custGstBox.classList.remove('hidden');
+                document.getElementById('inv-cust-gst').textContent = cust.gstin || 'Unregistered / N/A';
+            } else {
+                custGstBox.classList.add('hidden');
+            }
+
+            const monthEntries = entries.filter(e => e.customerId === custId && e.date.startsWith(monthStr));
+            let jarQty = 0, jarAmt = 0;
+            let litQty = 0, litAmt = 0;
+
+            monthEntries.forEach(e => {
+                const q = parseFloat(e.qty) || 0;
+                const r = parseFloat(e.rate) || 0;
+                if (e.type === 'JAR') {
+                    jarQty += q;
+                    jarAmt += q * r;
+                } else {
+                    litQty += q;
+                    litAmt += q * r;
+                }
+            });
+
+            const itemsBody = document.getElementById('inv-items-body');
+            itemsBody.innerHTML = '';
+            let sr = 1;
+
+            if (jarQty > 0) {
+                const avgJarRate = jarAmt / jarQty;
+                itemsBody.innerHTML += `
+                    <tr>
+                        <td class="py-2.5 px-3 border border-slate-200">${sr++}</td>
+                        <td class="py-2.5 px-3 border border-slate-200 font-semibold">Packaged RO Drinking Water (20 Litre Jar)</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-slate-500">2201</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold">${jarQty} Jars</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right">₹${avgJarRate.toFixed(2)}</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold">₹${jarAmt.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+
+            if (litQty > 0) {
+                const avgLitRate = litAmt / litQty;
+                itemsBody.innerHTML += `
+                    <tr>
+                        <td class="py-2.5 px-3 border border-slate-200">${sr++}</td>
+                        <td class="py-2.5 px-3 border border-slate-200 font-semibold">RO Drinking Water Supply (Loose / Litres)</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-slate-500">2201</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold">${litQty} Ltr</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right">₹${avgLitRate.toFixed(2)}</td>
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold">₹${litAmt.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+
+            if (jarQty === 0 && litQty === 0) {
+                itemsBody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400 border border-slate-200">આ મહિનામાં કોઈ પાણી સપ્લાય એન્ટ્રી નથી.</td></tr>`;
+            }
+
+            const breakdownEl = document.getElementById('inv-daily-breakdown');
+            breakdownEl.innerHTML = '';
+            const sortedEntries = [...monthEntries].sort((a, b) => a.date.localeCompare(b.date));
+            sortedEntries.forEach(e => {
+                const dayNum = e.date.split('-')[2];
+                const shortUnit = e.type === 'JAR' ? 'Jar' : 'L';
+                breakdownEl.innerHTML += `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 flex justify-between">
+                        <span class="text-slate-500">${dayNum}/${monthStr.split('-')[1]}:</span>
+                        <span class="font-bold text-slate-800">${e.qty} ${shortUnit}</span>
+                    </div>
+                `;
+            });
+
+            const subtotal = jarAmt + litAmt;
+            const cgst = isGst ? subtotal * 0.09 : 0;
+            const sgst = isGst ? subtotal * 0.09 : 0;
+            const currentTotal = subtotal + cgst + sgst;
+
+            const gstRows = document.getElementById('inv-gst-rows');
+            if (isGst) gstRows.classList.remove('hidden');
+            else gstRows.classList.add('hidden');
+
+            const [y, m] = monthStr.split('-').map(Number);
+            const prevDate = new Date(y, m - 2, 1);
+            const prevMonthStr = `${prevMonthYear(y, m)}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+            const prevLedger = getCustomerLedger(custId, prevMonthStr);
+            const prevPending = prevLedger.netBalance;
+
+            const monthPaid = payments
+                .filter(p => p.customerId === custId && p.date.startsWith(monthStr))
+                .reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+
+            const netPayable = prevPending + currentTotal - monthPaid;
+
+            document.getElementById('inv-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('inv-cgst').textContent = `₹${cgst.toFixed(2)}`;
+            document.getElementById('inv-sgst').textContent = `₹${sgst.toFixed(2)}`;
+            document.getElementById('inv-current-total').textContent = `₹${currentTotal.toFixed(2)}`;
+            document.getElementById('inv-prev-pending').textContent = `₹${prevPending.toFixed(2)}`;
+            document.getElementById('inv-month-paid').textContent = `- ₹${monthPaid.toFixed(2)}`;
+            document.getElementById('inv-net-payable').textContent = `₹${netPayable.toFixed(2)}`;
+            const formattedBankText = getFormattedBankAndUpi();
+            document.getElementById('inv-bank-details').textContent = formattedBankText || 'Please contact us for UPI / Bank details.';
+
+            currentBillSummary = {
+                cust,
+                invNum,
+                monthLabel: formatMonthName(monthStr),
+                isGst,
+                jarQty,
+                jarAmt,
+                litQty,
+                litAmt,
+                subtotal,
+                cgst,
+                sgst,
+                currentTotal,
+                prevPending,
+                monthPaid,
+                netPayable,
+                bankText: formattedBankText
+            };
+
+            previewWrap.classList.remove('hidden');
+            actionsBar.classList.remove('hidden');
+            actionsBar.classList.add('flex');
+        }
+
+        function prevMonthYear(y, m) {
+            return m === 1 ? y - 1 : y;
+        }
+
+        function buildMonthlyBillText(b) {
+            let itemLines = [];
+            if (b.jarQty > 0) itemLines.push(`• 20L Water Jars: *${b.jarQty}* = ₹${b.jarAmt.toFixed(2)}`);
+            if (b.litQty > 0) itemLines.push(`• RO Water (Litres): *${b.litQty} L* = ₹${b.litAmt.toFixed(2)}`);
+
+            let gstSection = '';
+            if (b.isGst) {
+                gstSection = `Subtotal: ₹${b.subtotal.toFixed(2)}\n` +
+                             `CGST (9%): ₹${b.cgst.toFixed(2)}\n` +
+                             `SGST (9%): ₹${b.sgst.toFixed(2)}\n`;
+            }
+
+            return `*🧾 ${b.isGst ? 'GST TAX INVOICE' : 'MONTHLY WATER BILL'}*\n` +
+                   `*${plantProfile.name || 'Priya Mineral Water'}*\n` +
+                   `${b.isGst && plantProfile.gst ? `GSTIN: ${plantProfile.gst}\n` : ''}` +
+                   `--------------------------------\n` +
+                   `Invoice No: *${b.invNum}*\n` +
+                   `Billing Month: *${b.monthLabel}*\n` +
+                   `Customer: *${b.cust.name}*\n` +
+                   `${b.isGst && b.cust.gstin ? `Customer GSTIN: ${b.cust.gstin}\n` : ''}` +
+                   `--------------------------------\n` +
+                   `${itemLines.join('\n')}\n` +
+                   `--------------------------------\n` +
+                   `${gstSection}` +
+                   `Current Month Total: *₹${b.currentTotal.toFixed(2)}*\n` +
+                   `Previous Pending: ₹${b.prevPending.toFixed(2)}\n` +
+                   `Paid in Month: - ₹${b.monthPaid.toFixed(2)}\n` +
+                   `*Net Payable Amount: ₹${b.netPayable.toFixed(2)}*\n` +
+                   `--------------------------------\n` +
+                   `${b.bankText ? `Payment Details:\n${b.bankText}\n\n` : ''}` +
+                   `Thank you for your business! 🙏`;
+        }
+
+        function sendMonthlyBillWhatsApp() {
+            if (!currentBillSummary) return;
+            const text = buildMonthlyBillText(currentBillSummary);
+            const waPhone = cleanPhoneForWhatsApp(currentBillSummary.cust.phone);
+            window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function sendMonthlyBillEmail() {
+            if (!currentBillSummary) return;
+            const b = currentBillSummary;
+            const toEmail = b.cust.email || '';
+            const subject = `${b.isGst ? 'GST Tax Invoice' : 'Monthly Water Bill'} - ${b.monthLabel} (${plantProfile.name || 'Priya Mineral Water'})`;
+            const body = buildMonthlyBillText(b).replace(/\*/g, '');
+            window.open(`mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
+        }
+
+        function downloadBillAsImage() {
+            const invoiceEl = document.getElementById('printable-invoice');
+            if (!invoiceEl || typeof html2canvas === 'undefined') {
+                showToast('Image generator loading, please try Print/PDF.', 'error');
+                return;
+            }
+            showToast('બિલનો ફોટો (PNG) બની રહ્યો છે...', 'info');
+            html2canvas(invoiceEl, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+                const link = document.createElement('a');
+                const fileName = currentBillSummary ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}.png` : 'Monthly_Bill.png';
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('🖼️ Bill Image ડાઉનલોડ થઈ ગયો! હવે WhatsApp પર મોકલી શકો છો.');
+            });
+        }
+
+        // Payments
+        function savePayment(e) {
+            e.preventDefault();
+            const customerId = document.getElementById('pay-customer-select').value;
+            const date = isAdminMode
+                ? document.getElementById('pay-date').value
+                : getTodayStr();
+            const amount = parseFloat(document.getElementById('pay-amount').value);
+            const mode = document.getElementById('pay-mode').value;
+            const note = document.getElementById('pay-note').value.trim();
+
+            if (!customerId || !amount || amount <= 0) {
+                showToast('કૃપા કરીને ગ્રાહક અને પેમેન્ટની રકમ નાખો!', 'error');
+                return;
+            }
+
+            const cust = customers.find(c => c.id === customerId);
+            payments.push({
+                id: 'pay_' + Date.now(),
+                customerId,
+                date,
+                amount,
+                mode,
+                note
+            });
+
+            persistData();
+            document.getElementById('pay-amount').value = '';
+            document.getElementById('pay-note').value = '';
+            window.refreshAllViews();
+            showToast(`₹${amount} પેમેન્ટ જમા થઈ ગયું!`);
+
+            if (cust) {
+                const ledger = getCustomerLedger(customerId);
+                const msg = `*✅ Payment Receipt - ${plantProfile.name || 'Priya Mineral Water'}*\n` +
+                            `Customer: *${cust.name}*\n` +
+                            `Date: ${formatDisplayDate(date)}\n` +
+                            `Amount Received: *₹${amount.toFixed(2)}* (${mode})\n` +
+                            `${note ? `Note: ${note}\n` : ''}` +
+                            `Remaining Balance: *₹${ledger.netBalance.toFixed(2)}*\n\n` +
+                            `Thank you! 🙏`;
+                const waPhone = cleanPhoneForWhatsApp(cust.phone);
+                window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            }
+        }
+
+        function deletePayment(id) {
+            if (!isAdminMode) {
+                showToast('પેમેન્ટ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            showConfirm('Delete Payment?', 'શું તમે આ પેમેન્ટ એન્ટ્રી ડિલીટ કરવા માંગો છો?', () => {
+                payments = payments.filter(p => p.id !== id);
+                persistData();
+                window.refreshAllViews();
+                showToast('Payment deleted', 'info');
+            });
+        }
+
+        function renderPaymentsTable() {
+            const tbody = document.getElementById('payments-table-body');
+            if (!tbody) return;
+            const sorted = [...payments].sort((a, b) => b.date.localeCompare(a.date));
+            tbody.innerHTML = '';
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">હજુ સુધી કોઈ પેમેન્ટ એન્ટ્રી નથી.</td></tr>`;
+                return;
+            }
+
+            sorted.forEach(p => {
+                const cust = customers.find(c => c.id === p.customerId);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-slate-600">${formatDisplayDate(p.date)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${cust ? cust.name : 'Unknown'}</td>
+                        <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-medium">${p.mode}</span></td>
+                        <td class="py-3 px-4 text-slate-500 text-xs">${p.note || '-'}</td>
+                        <td class="py-3 px-4 font-bold text-emerald-700">₹${(parseFloat(p.amount) || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right">
+                            ${isAdminMode
+                                ? `<button onclick="deletePayment('${p.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
+                                : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Plant Maintenance & Expenses (ખર્ચ હિસાબ)
+        function saveExpense(e) {
+            e.preventDefault();
+            const date = isAdminMode
+                ? (document.getElementById('exp-date')?.value || getTodayStr())
+                : getTodayStr();
+            const category = document.getElementById('exp-category')?.value || 'Other Plant Expense';
+            const amount = parseFloat(document.getElementById('exp-amount')?.value) || 0;
+            const mode = document.getElementById('exp-mode')?.value || 'Cash (રોકડ)';
+            const note = (document.getElementById('exp-note')?.value || '').trim();
+
+            if (amount <= 0) {
+                showToast('કૃપા કરીને ખર્ચની સાચી રકમ નાખો!', 'error');
+                return;
+            }
+
+            expenses.push({
+                id: 'exp_' + Date.now(),
+                date,
+                category,
+                amount,
+                mode,
+                note
+            });
+
+            persistData();
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-note').value = '';
+            window.refreshAllViews();
+            showToast(`🛠️ ₹${amount} (${category}) ખર્ચમાં સેવ થઈ ગયું!`);
+        }
+
+        function deleteExpense(id) {
+            if (!isAdminMode) {
+                showToast('ખર્ચ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            showConfirm('Delete Expense?', 'શું તમે આ ખર્ચની એન્ટ્રી ડિલીટ કરવા માંગો છો?', () => {
+                expenses = expenses.filter(ex => ex.id !== id);
+                persistData();
+                window.refreshAllViews();
+                showToast('Expense deleted', 'info');
+            });
+        }
+
+        function renderExpensesTable() {
+            const tbody = document.getElementById('expenses-table-body');
+            if (!tbody) return;
+
+            const filterMonth = document.getElementById('exp-filter-month')?.value || getCurrentMonthStr();
+            const monthTotal = expenses
+                .filter(ex => ex.date.startsWith(filterMonth))
+                .reduce((s, ex) => s + (parseFloat(ex.amount) || 0), 0);
+            const allTotal = expenses.reduce((s, ex) => s + (parseFloat(ex.amount) || 0), 0);
+
+            const mEl = document.getElementById('exp-month-total');
+            const aEl = document.getElementById('exp-all-total');
+            if (mEl) mEl.textContent = `₹${monthTotal.toFixed(2)}`;
+            if (aEl) aEl.textContent = `₹${allTotal.toFixed(2)}`;
+
+            const filtered = expenses
+                .filter(ex => !filterMonth || ex.date.startsWith(filterMonth))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">આ મહિનામાં કોઈ પ્લાન્ટ ખર્ચની એન્ટ્રી નથી.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(ex => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-rose-50/30">
+                        <td class="py-3 px-4 text-slate-600 font-medium">${formatDisplayDate(ex.date)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${ex.category}</td>
+                        <td class="py-3 px-4 text-slate-500 text-xs">${ex.note || '-'}</td>
+                        <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${ex.mode}</span></td>
+                        <td class="py-3 px-4 font-extrabold text-rose-600">₹${(parseFloat(ex.amount) || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right">
+                            ${isAdminMode
+                                ? `<button onclick="deleteExpense('${ex.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
+                                : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ==========================================
+        // OWNER-ONLY HISAB & PROFIT CALCULATIONS
+        // ==========================================
+        let hisabViewMode = 'MONTH'; // 'MONTH' or 'DAY'
+
+        function setHisabMode(mode) {
+            hisabViewMode = mode;
+            const btnMonth = document.getElementById('hisab-mode-month');
+            const btnDay = document.getElementById('hisab-mode-day');
+            const wrapMonth = document.getElementById('hisab-month-picker-wrap');
+            const wrapDay = document.getElementById('hisab-day-picker-wrap');
+
+            if (mode === 'MONTH') {
+                btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow transition';
+                btnDay.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                wrapMonth.classList.remove('hidden');
+                wrapDay.classList.add('hidden');
+            } else {
+                btnDay.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow transition';
+                btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                wrapDay.classList.remove('hidden');
+                wrapMonth.classList.add('hidden');
+            }
+            renderOwnerHisab();
+        }
+
+        function getEntryBilledAmount(e) {
+            const cust = customers.find(c => c.id === e.customerId);
+            const base = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
+            const gstFactor = (cust && cust.gstType === 'GST') ? 1.18 : 1.0;
+            return base * gstFactor;
+        }
+
+        function renderOwnerHisab() {
+            if (!isAdminMode) return;
+
+            const selMonth = document.getElementById('hisab-month-input')?.value || getCurrentMonthStr();
+            const selDay = document.getElementById('hisab-day-input')?.value || getTodayStr();
+            const matchPrefix = hisabViewMode === 'MONTH' ? selMonth : selDay;
+
+            // Filter records for selected period
+            const pEntries = entries.filter(e => e.date.startsWith(matchPrefix));
+            const pCash = cashSales.filter(cs => cs.date.startsWith(matchPrefix));
+            const pPayments = payments.filter(p => p.date.startsWith(matchPrefix));
+            const pExpenses = expenses.filter(ex => ex.date.startsWith(matchPrefix));
+
+            const periodBilled = pEntries.reduce((s, e) => s + getEntryBilledAmount(e), 0);
+            const periodCashIncome = pCash.reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
+            const periodBillJama = pPayments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+            const periodTotalAavak = periodCashIncome + periodBillJama;
+            const periodExpense = pExpenses.reduce((s, ex) => s + (parseFloat(ex.amount) || 0), 0);
+            const periodNetProfit = periodTotalAavak - periodExpense;
+            const periodPendingDiff = Math.max(0, periodBilled - periodBillJama);
+
+            // All-time totals
+            const allCashIncome = cashSales.reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
+            const allBillJama = payments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+            const allTotalAavak = allCashIncome + allBillJama;
+            const allTotalExpense = expenses.reduce((s, ex) => s + (parseFloat(ex.amount) || 0), 0);
+            const allTimeTotalProfit = allTotalAavak - allTotalExpense;
+            const totalMarketPending = customers.reduce((s, c) => s + Math.max(0, getCustomerLedger(c.id).netBalance), 0);
+
+            // Populate KPI Cards
+            document.getElementById('hisab-period-income').textContent = `₹${periodTotalAavak.toFixed(2)}`;
+            document.getElementById('hisab-income-breakdown').textContent = `Cash Sale: ₹${periodCashIncome.toFixed(0)}  |  Bill Jama: ₹${periodBillJama.toFixed(0)}`;
+
+            document.getElementById('hisab-period-pending').textContent = `₹${totalMarketPending.toFixed(2)}`;
+            document.getElementById('hisab-billing-breakdown').textContent = `Period Billed: ₹${periodBilled.toFixed(0)}  |  Unpaid Diff: ₹${periodPendingDiff.toFixed(0)}`;
+
+            document.getElementById('hisab-period-expense').textContent = `₹${periodExpense.toFixed(2)}`;
+
+            const netEl = document.getElementById('hisab-period-net-profit');
+            netEl.textContent = `${periodNetProfit < 0 ? '-' : ''}₹${Math.abs(periodNetProfit).toFixed(2)}`;
+            netEl.className = `text-2xl font-extrabold mt-1 ${periodNetProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+            document.getElementById('hisab-net-label').textContent = hisabViewMode === 'MONTH'
+                ? `4. ${formatMonthName(selMonth)} Net Profit`
+                : `4. ${formatDisplayDate(selDay)} Net Profit`;
+
+            const allProfitEl = document.getElementById('hisab-alltime-profit');
+            allProfitEl.textContent = `${allTimeTotalProfit < 0 ? '-' : ''}₹${Math.abs(allTimeTotalProfit).toFixed(2)}`;
+            allProfitEl.className = `text-3xl font-extrabold mt-1 ${allTimeTotalProfit >= 0 ? 'text-white' : 'text-rose-300'}`;
+
+            document.getElementById('hisab-alltime-in').textContent = `Total Aavak: ₹${allTotalAavak.toFixed(0)}`;
+            document.getElementById('hisab-alltime-exp').textContent = `Total Kharcho: ₹${allTotalExpense.toFixed(0)}`;
+            document.getElementById('hisab-alltime-baki').textContent = `Total Pending Baki: ₹${totalMarketPending.toFixed(0)}`;
+
+            const badgeEl = document.getElementById('hisab-period-badge');
+            const titleEl = document.getElementById('hisab-table-title');
+            const tbody = document.getElementById('hisab-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (hisabViewMode === 'MONTH') {
+                if (badgeEl) badgeEl.textContent = formatMonthName(selMonth);
+                if (titleEl) titleEl.textContent = 'Date-wise Monthly Hisab Breakdown (તારીખ મુજબ માસિક હિસાબ)';
+
+                // Collect all unique dates in selected month
+                const dateSet = new Set();
+                pEntries.forEach(e => dateSet.add(e.date));
+                pCash.forEach(cs => dateSet.add(cs.date));
+                pPayments.forEach(p => dateSet.add(p.date));
+                pExpenses.forEach(ex => dateSet.add(ex.date));
+
+                const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+                if (sortedDates.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">આ મહિનામાં કોઈ હિસાબ એન્ટ્રી નથી.</td></tr>`;
+                    return;
+                }
+
+                sortedDates.forEach(d => {
+                    const dBilled = pEntries.filter(e => e.date === d).reduce((s, e) => s + getEntryBilledAmount(e), 0);
+                    const dCash = pCash.filter(cs => cs.date === d).reduce((s, cs) => s + (parseFloat(cs.amount) || 0), 0);
+                    const dJama = pPayments.filter(p => p.date === d).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+                    const dAavak = dCash + dJama;
+                    const dExp = pExpenses.filter(ex => ex.date === d).reduce((s, ex) => s + (parseFloat(ex.amount) || 0), 0);
+                    const dProfit = dAavak - dExp;
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-sky-50/40">
+                            <td class="py-3 px-3 font-bold text-slate-800">${formatDisplayDate(d)}</td>
+                            <td class="py-3 px-3 text-right text-amber-700 font-semibold">₹${dBilled.toFixed(0)}</td>
+                            <td class="py-3 px-3 text-right text-slate-700">₹${dCash.toFixed(0)}</td>
+                            <td class="py-3 px-3 text-right text-slate-700">₹${dJama.toFixed(0)}</td>
+                            <td class="py-3 px-3 text-right font-extrabold text-emerald-700">₹${dAavak.toFixed(0)}</td>
+                            <td class="py-3 px-3 text-right font-bold text-rose-600">₹${dExp.toFixed(0)}</td>
+                            <td class="py-3 px-3 text-right font-extrabold ${dProfit >= 0 ? 'text-sky-800' : 'text-red-600'}">₹${dProfit.toFixed(0)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Total Footer Row
+                tbody.innerHTML += `
+                    <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300 text-slate-900">
+                        <td class="py-3.5 px-3">TOTAL (${formatMonthName(selMonth)})</td>
+                        <td class="py-3.5 px-3 text-right text-amber-800">₹${periodBilled.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right">₹${periodCashIncome.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right">₹${periodBillJama.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-emerald-800">₹${periodTotalAavak.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-rose-700">₹${periodExpense.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-sky-900">₹${periodNetProfit.toFixed(0)}</td>
+                    </tr>
+                `;
+            } else {
+                // DAY-WISE TRANSACTION DETAILS
+                if (badgeEl) badgeEl.textContent = formatDisplayDate(selDay);
+                if (titleEl) titleEl.textContent = `Day-wise Transaction Hisab (${formatDisplayDate(selDay)})`;
+
+                const rows = [];
+                pEntries.forEach(e => {
+                    const cust = customers.find(c => c.id === e.customerId);
+                    const amt = getEntryBilledAmount(e);
+                    rows.push({
+                        label: `🧾 Bill Entry: ${cust ? cust.name : 'Customer'} (${e.qty} ${e.type === 'JAR' ? 'Jar' : 'L'})`,
+                        billed: amt, cash: 0, jama: 0, exp: 0
+                    });
+                });
+                pCash.forEach(cs => {
+                    const amt = parseFloat(cs.amount) || 0;
+                    rows.push({
+                        label: `💵 Plant Cash Sale (${cs.qty} ${cs.type === 'JAR' ? 'Jar' : 'L'})`,
+                        billed: 0, cash: amt, jama: 0, exp: 0
+                    });
+                });
+                pPayments.forEach(p => {
+                    const cust = customers.find(c => c.id === p.customerId);
+                    const amt = parseFloat(p.amount) || 0;
+                    rows.push({
+                        label: `💰 Bill Payment Jama: ${cust ? cust.name : 'Customer'} (${p.mode})`,
+                        billed: 0, cash: 0, jama: amt, exp: 0
+                    });
+                });
+                pExpenses.forEach(ex => {
+                    const amt = parseFloat(ex.amount) || 0;
+                    rows.push({
+                        label: `🛠️ Kharcho: ${ex.category}${ex.note ? ' - ' + ex.note : ''}`,
+                        billed: 0, cash: 0, jama: 0, exp: amt
+                    });
+                });
+
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">આ તારીખે કોઈ હિસાબ એન્ટ્રી નથી.</td></tr>`;
+                    return;
+                }
+
+                rows.forEach(r => {
+                    const rAavak = r.cash + r.jama;
+                    const rNet = rAavak - r.exp;
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-3 font-medium text-slate-800">${r.label}</td>
+                            <td class="py-3 px-3 text-right text-amber-700 font-semibold">${r.billed ? '₹' + r.billed.toFixed(0) : '-'}</td>
+                            <td class="py-3 px-3 text-right">${r.cash ? '₹' + r.cash.toFixed(0) : '-'}</td>
+                            <td class="py-3 px-3 text-right">${r.jama ? '₹' + r.jama.toFixed(0) : '-'}</td>
+                            <td class="py-3 px-3 text-right font-bold text-emerald-700">${rAavak ? '₹' + rAavak.toFixed(0) : '-'}</td>
+                            <td class="py-3 px-3 text-right font-bold text-rose-600">${r.exp ? '₹' + r.exp.toFixed(0) : '-'}</td>
+                            <td class="py-3 px-3 text-right font-extrabold ${rNet >= 0 ? 'text-sky-800' : 'text-red-600'}">₹${rNet.toFixed(0)}</td>
+                        </tr>
+                    `;
+                });
+
+                tbody.innerHTML += `
+                    <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300 text-slate-900">
+                        <td class="py-3.5 px-3">DAY TOTAL (${formatDisplayDate(selDay)})</td>
+                        <td class="py-3.5 px-3 text-right text-amber-800">₹${periodBilled.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right">₹${periodCashIncome.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right">₹${periodBillJama.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-emerald-800">₹${periodTotalAavak.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-rose-700">₹${periodExpense.toFixed(0)}</td>
+                        <td class="py-3.5 px-3 text-right text-sky-900">₹${periodNetProfit.toFixed(0)}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Plant Profile & Branding Images
+        function updateHeaderBranding() {
+            const hLogo = document.getElementById('header-plant-logo');
+            const hIcon = document.getElementById('header-default-icon');
+            const hTitle = document.getElementById('header-plant-title');
+            if (hTitle) {
+                hTitle.textContent = plantProfile.name || 'Priya Mineral Water';
+            }
+            if (hLogo && hIcon) {
+                if (plantProfile.logoData) {
+                    hLogo.src = plantProfile.logoData;
+                    hLogo.classList.remove('hidden');
+                    hIcon.classList.add('hidden');
+                } else {
+                    hLogo.classList.add('hidden');
+                    hIcon.classList.remove('hidden');
+                }
+            }
+        }
+
+        function updateBrandPreviews() {
+            updateHeaderBranding();
+            const pLogo = document.getElementById('preview-logo');
+            const phLogo = document.getElementById('placeholder-logo');
+            if (pLogo && phLogo) {
+                if (plantProfile.logoData) {
+                    pLogo.src = plantProfile.logoData;
+                    pLogo.classList.remove('hidden');
+                    phLogo.classList.add('hidden');
+                } else {
+                    pLogo.classList.add('hidden');
+                    phLogo.classList.remove('hidden');
+                }
+            }
+
+            const pQr = document.getElementById('preview-qr');
+            const phQr = document.getElementById('placeholder-qr');
+            if (pQr && phQr) {
+                if (plantProfile.qrData) {
+                    pQr.src = plantProfile.qrData;
+                    pQr.classList.remove('hidden');
+                    phQr.classList.add('hidden');
+                } else {
+                    pQr.classList.add('hidden');
+                    phQr.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleBrandImageUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 280;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else if (h > maxDim) {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/png', 0.85);
+                    if (type === 'logo') plantProfile.logoData = compressed;
+                    else plantProfile.qrData = compressed;
+                    updateBrandPreviews();
+                    persistData();
+                    window.refreshAllViews();
+                    showToast(type === 'logo' ? '📷 Logo અપલોડ થઈ ગયો!' : '📲 UPI QR Code અપલોડ થઈ ગયો!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function clearBrandImage(type) {
+            if (type === 'logo') plantProfile.logoData = '';
+            else plantProfile.qrData = '';
+            updateBrandPreviews();
+            persistData();
+            window.refreshAllViews();
+            showToast('Image removed', 'info');
+        }
+
+        function loadSettingsForm() {
+            document.getElementById('set-admin-pin').value = plantProfile.adminPin || '1234';
+            document.getElementById('set-plant-name').value = plantProfile.name || 'Priya Mineral Water';
+            document.getElementById('set-plant-tagline').value = plantProfile.tagline || '';
+            document.getElementById('set-plant-gst').value = plantProfile.gst || '';
+            document.getElementById('set-plant-email').value = plantProfile.email || '';
+            document.getElementById('set-contact1-name').value = plantProfile.contact1Name || '';
+            document.getElementById('set-contact1-phone').value = plantProfile.contact1Phone || '';
+            document.getElementById('set-contact2-name').value = plantProfile.contact2Name || '';
+            document.getElementById('set-contact2-phone').value = plantProfile.contact2Phone || '';
+            document.getElementById('set-plant-address').value = plantProfile.address || '';
+            document.getElementById('set-bank-name').value = plantProfile.bankName || '';
+            document.getElementById('set-bank-ac').value = plantProfile.bankAc || '';
+            document.getElementById('set-bank-ifsc').value = plantProfile.bankIfsc || '';
+            document.getElementById('set-upi-1').value = plantProfile.upi1 || '';
+            document.getElementById('set-upi-2').value = plantProfile.upi2 || '';
+            document.getElementById('sync-room-code').value = plantProfile.syncCode || 'priya-ro-plant-01';
+            updateBrandPreviews();
+        }
+
+        function savePlantProfile(e) {
+            e.preventDefault();
+            if (!isAdminMode) {
+                showToast('Settings સેવ કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                return;
+            }
+            const newPin = (document.getElementById('set-admin-pin').value || '').trim();
+            if (newPin.length >= 4) {
+                plantProfile.adminPin = newPin;
+            }
+            plantProfile.name = document.getElementById('set-plant-name').value.trim() || 'Priya Mineral Water';
+            plantProfile.tagline = document.getElementById('set-plant-tagline').value.trim();
+            plantProfile.gst = document.getElementById('set-plant-gst').value.trim().toUpperCase();
+            plantProfile.email = document.getElementById('set-plant-email').value.trim();
+            plantProfile.contact1Name = document.getElementById('set-contact1-name').value.trim();
+            plantProfile.contact1Phone = document.getElementById('set-contact1-phone').value.trim();
+            plantProfile.contact2Name = document.getElementById('set-contact2-name').value.trim();
+            plantProfile.contact2Phone = document.getElementById('set-contact2-phone').value.trim();
+            plantProfile.address = document.getElementById('set-plant-address').value.trim();
+            plantProfile.bankName = document.getElementById('set-bank-name').value.trim();
+            plantProfile.bankAc = document.getElementById('set-bank-ac').value.trim();
+            plantProfile.bankIfsc = document.getElementById('set-bank-ifsc').value.trim().toUpperCase();
+            plantProfile.upi1 = document.getElementById('set-upi-1').value.trim();
+            plantProfile.upi2 = document.getElementById('set-upi-2').value.trim();
+            persistData();
+            window.refreshAllViews();
+            showToast('Plant Profile, Contacts, Bank & UPI Details સેવ થઈ ગયા!');
+        }
+
+        function connectLiveSync() {
+            const code = (document.getElementById('sync-room-code').value || '').trim();
+            if (!code) {
+                showToast('કૃપા કરીને Plant Sync Code નાખો!', 'error');
+                return;
+            }
+            plantProfile.syncCode = code;
+            persistData();
+            if (typeof window.startFirebaseRoomListener === 'function') {
+                window.startFirebaseRoomListener(code);
+            }
+            showToast(`🔄 Sync Room "${code}" સાથે કનેક્ટ થઈ રહ્યું છે...`, 'info');
+        }
+
+        // Excel CSV Report, Backup & Restore
+        function exportCSV() {
+            if (!isAdminMode) {
+                showToast('Excel Report ડાઉનલોડ કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                handleRoleToggle();
+                return;
+            }
+            const headers = ['Date', 'Customer Name', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
+            const rows = entries.map(e => {
+                const cust = customers.find(c => c.id === e.customerId);
+                const base = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
+                const isGst = cust && cust.gstType === 'GST';
+                const gstAmt = isGst ? base * 0.18 : 0;
+                return [
+                    e.date,
+                    cust ? cust.name : 'Unknown',
+                    isGst ? 'GST' : 'Non-GST',
+                    cust ? (cust.gstin || '') : '',
+                    e.type === 'JAR' ? '20L Jar' : 'Litre',
+                    e.qty,
+                    e.rate,
+                    base.toFixed(2),
+                    gstAmt.toFixed(2),
+                    (base + gstAmt).toFixed(2)
+                ];
+            });
+
+            const csvContent = '\uFEFF' + [headers, ...rows]
+                .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Priya_Mineral_Water_Report_${getTodayStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📊 Excel (.CSV) રિપોર્ટ ડાઉનલોડ થઈ ગયો!');
+        }
+
+        function downloadBackup() {
+            const payload = JSON.stringify({ customers, entries, payments, cashSales, expenses, plantProfile }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Priya_Mineral_Water_Backup_${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('⬇️ Full Backup ડાઉનલોડ થઈ ગયું!');
+        }
+
+        function restoreBackup(event) {
+            if (!isAdminMode) {
+                showToast('Backup Restore કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                event.target.value = '';
+                return;
+            }
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.customers)) customers = parsed.customers;
+                    if (Array.isArray(parsed.entries)) entries = parsed.entries;
+                    if (Array.isArray(parsed.payments)) payments = parsed.payments;
+                    if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
+                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                    if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile };
+                    persistData();
+                    window.refreshAllViews();
+                    showToast('✅ Backup સફળતાપૂર્વક Restore થઈ ગયું!');
+                } catch (err) {
+                    showToast('❌ ખોટી Backup ફાઈલ છે!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function clearAllDataConfirm() {
+            if (!isAdminMode) {
+                showToast('Reset કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
+                return;
+            }
+            showConfirm('Reset All Data?', 'બધા ગ્રાહકો, એન્ટ્રી અને હિસાબ ભૂંસાઈ જશે. શું તમે ચોક્કસ છો?', () => {
+                customers = [];
+                entries = [];
+                payments = [];
+                cashSales = [];
+                expenses = [];
+                persistData();
+                window.refreshAllViews();
+                showToast('All data cleared', 'info');
+            });
+        }
+
+        // Refresh All UI Views
+        window.refreshAllViews = function() {
+            updateHeaderBranding();
+            updateDashboardStats();
+            renderDailyEntryBoard();
+            renderTodayEntriesTable();
+            renderCashSalesTable();
+            renderCustomersTable();
+            populateCustomerSelects();
+            generateMonthlyBill();
+            renderPaymentsTable();
+            renderExpensesTable();
+            renderOwnerHisab();
+        };
+
+        // Initialize App on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalData();
+
+            const today = getTodayStr();
+            const currentMonth = getCurrentMonthStr();
+
+            const entryDateEl = document.getElementById('entry-date');
+            const payDateEl = document.getElementById('pay-date');
+            const fullCashDateEl = document.getElementById('full-cash-date');
+            const expDateEl = document.getElementById('exp-date');
+            const expFilterMonthEl = document.getElementById('exp-filter-month');
+            const billMonthEl = document.getElementById('bill-month-select');
+            const billDateEl = document.getElementById('bill-date-input');
+            const hisabMonthEl = document.getElementById('hisab-month-input');
+            const hisabDayEl = document.getElementById('hisab-day-input');
+
+            if (entryDateEl) entryDateEl.value = today;
+            if (payDateEl) payDateEl.value = today;
+            if (fullCashDateEl) fullCashDateEl.value = today;
+            if (expDateEl) expDateEl.value = today;
+            if (expFilterMonthEl) expFilterMonthEl.value = currentMonth;
+            if (billMonthEl) billMonthEl.value = currentMonth;
+            if (billDateEl) billDateEl.value = today;
+            if (hisabMonthEl) hisabMonthEl.value = currentMonth;
+            if (hisabDayEl) hisabDayEl.value = today;
+
+            applyRoleUI();
+            switchTab('daily');
+        });
+    </script>
+
+    <!-- Firebase Live Multi-Device Cloud Sync (PC + Delivery Boy Mobile) -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA2u0-p8g47bT8yV75m75c88q5w0r_q6P0",
+            authDomain: "priya-mineral-water.firebaseapp.com",
+            projectId: "priya-mineral-water",
+            storageBucket: "priya-mineral-water.firebasestorage.app",
+            messagingSenderId: "1017003945792",
+            appId: "1:1017003945792:web:119f47b742c4b41e4d41ab"
+        };
+
+        let db = null;
+        let activeUnsubscribe = null;
+        let isApplyingRemote = false;
+
+        function setSyncBadge(online, label) {
+            const badge = document.getElementById('live-sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-badge-text');
+            if (!badge || !dot || !text) return;
+
+            if (online) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/40';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300';
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse';
+            }
+            text.textContent = label;
+        }
+
+        window.startFirebaseRoomListener = function(roomCode) {
+            if (!db) return;
+            const cleanRoom = (roomCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            if (activeUnsubscribe) activeUnsubscribe();
+
+            const docRef = doc(db, 'ro_plants', cleanRoom);
+            activeUnsubscribe = onSnapshot(docRef, (snap) => {
+                setSyncBadge(true, `Live Sync (${cleanRoom})`);
+                if (!snap.exists()) {
+                    window.pushToCloudSync({ customers, entries, payments, cashSales, expenses, plantProfile });
+                    return;
+                }
+                const data = snap.data();
+                if (data && data.payload) {
+                    const localRaw = localStorage.getItem(STORAGE_KEY);
+                    if (localRaw !== data.payload) {
+                        try {
+                            isApplyingRemote = true;
+                            const parsed = JSON.parse(data.payload);
+                            if (Array.isArray(parsed.customers)) customers = parsed.customers;
+                            if (Array.isArray(parsed.entries)) entries = parsed.entries;
+                            if (Array.isArray(parsed.payments)) payments = parsed.payments;
+                            if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
+                            if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                            if (parsed.plantProfile) {
+                                plantProfile = { ...plantProfile, ...parsed.plantProfile, syncCode: cleanRoom };
+                            }
+                            if (typeof window.saveLocalOnly === 'function') window.saveLocalOnly();
+                            if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+                        } catch (err) {
+                            console.error('Sync parse error:', err);
+                        } finally {
+                            isApplyingRemote = false;
+                        }
+                    }
+                }
+            }, (err) => {
+                console.warn('Firestore listener error:', err);
+                setSyncBadge(false, 'Offline (Local Saved)');
+            });
+        };
+
+        window.pushToCloudSync = async function(stateObj) {
+            if (!db || isApplyingRemote) return;
+            const cleanRoom = (stateObj.plantProfile?.syncCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            try {
+                const docRef = doc(db, 'ro_plants', cleanRoom);
+                await setDoc(docRef, {
+                    payload: JSON.stringify(stateObj),
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Cloud push queued/offline:', err);
+            }
+        };
+
+        async function initCloudSync() {
+            try {
+                const app = getApps().length ? getApps()[0] : initializeApp(DEFAULT_FIREBASE_CONFIG);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+                await signInAnonymously(auth);
+                const savedRoom = plantProfile?.syncCode || 'priya-ro-plant-01';
+                window.startFirebaseRoomListener(savedRoom);
+            } catch (err) {
+                console.warn('Firebase init fallback to local:', err);
+                setSyncBadge(false, 'Offline Mode');
+            }
+        }
+
+        initCloudSync();
+    </script>
+</body>
+</html>
