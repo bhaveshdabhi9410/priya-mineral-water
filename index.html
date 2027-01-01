@@ -133,6 +133,48 @@
         </div>
     </div>
 
+    <!-- Universal File Download / Copy Fallback Modal (Works in All Android Apps & Browsers) -->
+    <div id="export-fallback-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="export-fallback-title" class="text-base sm:text-lg font-extrabold text-slate-900">📥 File Export / Backup</h3>
+                    <p id="export-fallback-filename" class="text-xs font-mono text-sky-700 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeExportFallbackModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+            </div>
+            <p class="text-xs text-slate-600">જો તમારા ફોનની App માં સીધી ફાઈલ ડાઉનલોડ ન થાય, તો નીચેના બટનથી <strong>Copy</strong> કરી WhatsApp/Notes માં પેસ્ટ કરો અથવા <strong>Direct Save Link</strong> દબાવો:</p>
+            <textarea id="export-fallback-text" readonly rows="6" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] text-slate-700 focus:outline-none"></textarea>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <a id="export-fallback-data-link" href="#" download="backup.json" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">⬇️ Direct Save File</a>
+                <button type="button" onclick="copyFallbackExportText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">📋 Copy All Data</button>
+                <button type="button" onclick="closeExportFallbackModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill Image View, Save & Share Modal (Works in Mobile App & PC) -->
+    <div id="bill-image-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-100 my-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🖼️ Monthly Bill View & Download</h3>
+                    <p id="bill-image-filename" class="text-xs font-mono text-sky-700"></p>
+                </div>
+                <button type="button" onclick="closeBillImageModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-2 max-h-[60vh] overflow-auto border border-slate-200 flex justify-center">
+                <img id="bill-image-preview-img" src="" alt="Generated Monthly Bill" class="max-w-full h-auto rounded-lg shadow">
+            </div>
+            <p class="text-[11px] text-slate-500 text-center">💡 મોબાઈલ એપમાં ફોટો સેવ કરવા માટે ફોટા પર આંગળી દબાવી રાખો (Long Press -> Save Image) અથવા નીચેનું બટન દબાવો.</p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <a id="bill-image-download-link" href="#" download="Monthly_Bill.png" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow transition">⬇️ Save Bill Image (PNG)</a>
+                <button type="button" onclick="shareBillImageMobile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">📲 Share Image</button>
+                <button type="button" onclick="closeBillImageModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Compact App Header with 3-Dot Menu -->
     <header class="bg-gradient-to-r from-sky-800 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -736,6 +778,9 @@
 
                 <!-- Action Buttons -->
                 <div id="bill-actions-bar" class="hidden flex-wrap items-center gap-3 mt-5 pt-4 border-t border-slate-100">
+                    <button onclick="openBillViewFocus()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm shadow transition">
+                        <span>👁️ Bill View (બિલ જુઓ)</span>
+                    </button>
                     <button onclick="sendMonthlyBillWhatsApp()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
                         <span>📲 Send on WhatsApp</span>
                     </button>
@@ -743,9 +788,9 @@
                         <span>✉️ Send via Email</span>
                     </button>
                     <button onclick="downloadBillAsImage()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow transition">
-                        <span>🖼️ Download Bill Image (PNG)</span>
+                        <span>🖼️ View & Download Bill Image</span>
                     </button>
-                    <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow transition">
+                    <button onclick="printOrSaveBillPDF()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow transition">
                         <span>🖨️ Print / Save PDF</span>
                     </button>
                 </div>
@@ -1980,46 +2025,61 @@
                 'Opening Pending Balance (₹)',
                 'Delivery Address (સરનામું)'
             ];
-            const sample1 = [
-                '1',
-                'Shree Krishna Industries',
-                'Rameshbhai Patel',
-                '9825012345',
-                'accounts@krishnaind.com',
-                'GST',
-                '24AABCU9603R1ZM',
-                'JAR',
-                '25',
-                '0',
-                '0',
-                'Plot 45, GIDC Phase 2, Ahmedabad'
-            ];
-            const sample2 = [
-                '2',
-                'Patel Medical Store',
-                'Maheshbhai',
-                '9879012345',
-                'patelmed@gmail.com',
-                'NON_GST',
-                '',
-                'BOTH',
-                '25',
-                '2',
-                '500',
-                'Shop 12, Station Road, Anand'
-            ];
-            const csvString = '\uFEFF' + [headers, sample1, sample2]
+
+            let dataRows = [];
+            if (customers.length > 0) {
+                dataRows = customers.map((c, idx) => [
+                    String(idx + 1),
+                    c.name || '',
+                    c.contact || '',
+                    c.phone || '',
+                    c.email || '',
+                    c.gstType || 'NON_GST',
+                    c.gstin || '',
+                    c.supplyType || 'JAR',
+                    String(c.rateJar ?? 25),
+                    String(c.rateLitre ?? 0),
+                    String(c.openingBal ?? 0),
+                    c.address || ''
+                ]);
+            } else {
+                dataRows = [
+                    [
+                        '1',
+                        'Shree Krishna Industries',
+                        'Rameshbhai Patel',
+                        '9825012345',
+                        'accounts@krishnaind.com',
+                        'GST',
+                        '24AABCU9603R1ZM',
+                        'JAR',
+                        '25',
+                        '0',
+                        '0',
+                        'Plot 45, GIDC Phase 2, Ahmedabad'
+                    ],
+                    [
+                        '2',
+                        'Patel Medical Store',
+                        'Maheshbhai',
+                        '9879012345',
+                        'patelmed@gmail.com',
+                        'NON_GST',
+                        '',
+                        'BOTH',
+                        '25',
+                        '2',
+                        '500',
+                        'Shop 12, Station Road, Anand'
+                    ]
+                ];
+            }
+
+            const csvString = '\uFEFF' + [headers, ...dataRows]
                 .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
                 .join('\n');
 
-            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Priya_Mineral_Water_Customer_Form.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('📥 Customer Excel Form (.CSV) ડાઉનલોડ થઈ ગયું!');
+            triggerUniversalFileDownload(csvString, `Priya_Mineral_Water_Customers_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;', `Customer Excel Form (${dataRows.length} Customers)`);
         }
 
         function parseCSVLine(line) {
@@ -2057,6 +2117,9 @@
                         return;
                     }
                     let addedCount = 0;
+                    let updatedCount = 0;
+                    let skippedCount = 0;
+
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCSVLine(lines[i]);
                         if (cols.length < 4) continue;
@@ -2071,31 +2134,80 @@
                         const gstin = (cols[6] || '').trim().toUpperCase();
                         const rawSupply = (cols[7] || 'JAR').toUpperCase();
                         const supplyType = ['JAR', 'LITRE', 'BOTH'].includes(rawSupply) ? rawSupply : 'JAR';
-                        const rateJar = parseFloat(cols[8]) || 25;
-                        const rateLitre = parseFloat(cols[9]) || 2;
+                        const rateJar = cols[8] !== undefined && cols[8] !== '' ? (parseFloat(cols[8]) || 0) : 25;
+                        const rateLitre = cols[9] !== undefined && cols[9] !== '' ? (parseFloat(cols[9]) || 0) : 2;
                         const openingBal = parseFloat(cols[10]) || 0;
                         const address = (cols[11] || '').trim();
 
-                        customers.push({
-                            id: 'cust_' + Date.now() + '_' + i,
-                            name,
-                            contact,
-                            phone,
-                            email,
-                            gstType,
-                            gstin,
-                            supplyType,
-                            rateJar,
-                            rateLitre,
-                            openingBal,
-                            address
+                        // Duplicate check by Mobile Number (last 10 digits) or exact Customer Name
+                        const cleanNewPhone = phone.replace(/\D/g, '').slice(-10);
+                        const cleanNewName = name.toLowerCase();
+
+                        const existingIdx = customers.findIndex(c => {
+                            const cPhone = (c.phone || '').replace(/\D/g, '').slice(-10);
+                            const cName = (c.name || '').trim().toLowerCase();
+                            return (cleanNewPhone && cPhone && cleanNewPhone === cPhone) || (cName === cleanNewName);
                         });
-                        addedCount++;
+
+                        if (existingIdx !== -1) {
+                            const ex = customers[existingIdx];
+                            const isUnchanged =
+                                (ex.name || '').trim() === name &&
+                                (ex.contact || '').trim() === contact &&
+                                (ex.phone || '').trim() === phone &&
+                                (ex.email || '').trim() === email &&
+                                (ex.gstType || 'NON_GST') === gstType &&
+                                (ex.gstin || '').trim() === gstin &&
+                                (ex.supplyType || 'JAR') === supplyType &&
+                                (parseFloat(ex.rateJar) || 0) === rateJar &&
+                                (parseFloat(ex.rateLitre) || 0) === rateLitre &&
+                                (parseFloat(ex.openingBal) || 0) === openingBal &&
+                                (ex.address || '').trim() === address;
+
+                            if (isUnchanged) {
+                                skippedCount++;
+                            } else {
+                                customers[existingIdx] = {
+                                    ...ex,
+                                    name,
+                                    contact,
+                                    phone,
+                                    email,
+                                    gstType,
+                                    gstin,
+                                    supplyType,
+                                    rateJar,
+                                    rateLitre,
+                                    openingBal,
+                                    address
+                                };
+                                updatedCount++;
+                            }
+                        } else {
+                            customers.push({
+                                id: 'cust_' + Date.now() + '_' + i,
+                                name,
+                                contact,
+                                phone,
+                                email,
+                                gstType,
+                                gstin,
+                                supplyType,
+                                rateJar,
+                                rateLitre,
+                                openingBal,
+                                address
+                            });
+                            addedCount++;
+                        }
                     }
-                    if (addedCount > 0) {
+
+                    if (addedCount > 0 || updatedCount > 0) {
                         persistData();
                         window.refreshAllViews();
-                        showToast(`✅ Excel માંથી ${addedCount} નવા ગ્રાહકો ઉમેરાઈ ગયા!`);
+                        showToast(`✅ ${addedCount} નવા ગ્રાહકો ઉમેરાયા, ${updatedCount} અપડેટ થયા (${skippedCount} ડુપ્લિકેટ સ્કિપ થયા)!`);
+                    } else if (skippedCount > 0) {
+                        showToast(`ℹ️ બધા ${skippedCount} ગ્રાહકો પહેલેથી જ સેવ છે (કોઈ ડુપ્લિકેટ ઉમેરાયા નથી).`, 'info');
                     } else {
                         showToast('⚠️ કોઈ નવો ગ્રાહક ઉમેરાયો નથી. Name અને Mobile તપાસો.', 'error');
                     }
@@ -2607,14 +2719,7 @@
                 .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
                 .join('\n');
 
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Priya_Mineral_Water_History_${fromDate}_to_${toDate}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`📥 ${list.length} એન્ટ્રીનો રિપોર્ટ ડાઉનલોડ થઈ ગયો!`);
+            triggerUniversalFileDownload(csvContent, `Priya_Mineral_Water_History_${fromDate}_to_${toDate}.csv`, 'text/csv;charset=utf-8;', `History Report (${list.length} Entries)`);
         }
 
         function sendDailyWhatsApp(customerId) {
@@ -2941,21 +3046,123 @@
             window.open(`mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
         }
 
+        function openBillViewFocus() {
+            const previewWrap = document.getElementById('bill-preview-wrapper');
+            if (!previewWrap || previewWrap.classList.contains('hidden')) {
+                showToast('પહેલા ઉપરથી ગ્રાહક અને મહિનો પસંદ કરો!', 'error');
+                return;
+            }
+            previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('👁️ નીચે તમારું આખું માસિક બિલ દેખાય છે!', 'info');
+        }
+
+        let lastGeneratedBillDataUrl = '';
+        let lastGeneratedBillFileName = 'Monthly_Bill.png';
+
         function downloadBillAsImage() {
             const invoiceEl = document.getElementById('printable-invoice');
             if (!invoiceEl || typeof html2canvas === 'undefined') {
-                showToast('Image generator loading, please try Print/PDF.', 'error');
+                showToast('Bill image generator loading, please try again.', 'error');
                 return;
             }
-            showToast('બિલનો ફોટો (PNG) બની રહ્યો છે...', 'info');
-            html2canvas(invoiceEl, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
-                const link = document.createElement('a');
-                const fileName = currentBillSummary ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}.png` : 'Monthly_Bill.png';
-                link.download = fileName;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('🖼️ Bill Image ડાઉનલોડ થઈ ગયો! હવે WhatsApp પર મોકલી શકો છો.');
+            showToast('બિલનો ફોટો (PNG) તૈયાર થઈ રહ્યો છે...', 'info');
+            html2canvas(invoiceEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+                const dataUrl = canvas.toDataURL('image/png');
+                const fileName = currentBillSummary
+                    ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}.png`
+                    : 'Monthly_Bill.png';
+
+                lastGeneratedBillDataUrl = dataUrl;
+                lastGeneratedBillFileName = fileName;
+
+                // 1. Trigger direct download on PC/Chrome
+                try {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (e) {}
+
+                // 2. Open Bill Image Preview & Save Modal (100% works on Android APK & PC)
+                const modal = document.getElementById('bill-image-modal');
+                const imgEl = document.getElementById('bill-image-preview-img');
+                const fnEl = document.getElementById('bill-image-filename');
+                const dlLink = document.getElementById('bill-image-download-link');
+                if (imgEl) imgEl.src = dataUrl;
+                if (fnEl) fnEl.textContent = fileName;
+                if (dlLink) {
+                    dlLink.href = dataUrl;
+                    dlLink.setAttribute('download', fileName);
+                }
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                showToast('🖼️ Bill Image તૈયાર છે! Save અથવા Share કરો.');
             });
+        }
+
+        function closeBillImageModal() {
+            const modal = document.getElementById('bill-image-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function shareBillImageMobile() {
+            if (!lastGeneratedBillDataUrl) return;
+            try {
+                const res = await fetch(lastGeneratedBillDataUrl);
+                const blob = await res.blob();
+                const file = new File([blob], lastGeneratedBillFileName, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'Priya Mineral Water Bill',
+                        files: [file]
+                    });
+                    return;
+                }
+            } catch (err) {
+                console.warn('Share image fallback:', err);
+            }
+            showToast('ફોટા પર આંગળી દબાવી રાખી Save Image કરો અથવા Download દબાવો.', 'info');
+        }
+
+        function printOrSaveBillPDF() {
+            const invoiceEl = document.getElementById('printable-invoice');
+            if (!invoiceEl) return;
+
+            // Open clean dedicated print popup window so Print & Save as PDF always works reliably
+            const printWin = window.open('', '_blank', 'width=900,height=750');
+            if (printWin) {
+                printWin.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${currentBillSummary ? currentBillSummary.invNum : 'Monthly Bill'}</title>
+                        <script src="https://cdn.tailwindcss.com"><\/script>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #fff; }
+                            @media print { body { padding: 0; } }
+                        </style>
+                    </head>
+                    <body>
+                        ${invoiceEl.outerHTML}
+                        <script>
+                            setTimeout(() => { window.print(); }, 600);
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWin.document.close();
+            } else {
+                // Fallback if popup blocked (e.g., inside WebView) -> open PNG Bill View & Save
+                downloadBillAsImage();
+            }
         }
 
         function savePayment(e) {
@@ -3535,48 +3742,80 @@
                 .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
                 .join('\n');
 
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Priya_Mineral_Water_Report_${getTodayStr()}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('📊 Excel (.CSV) રિપોર્ટ ડાઉનલોડ થઈ ગયો!');
+            triggerUniversalFileDownload(csvContent, `Priya_Mineral_Water_Report_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;', 'Full Excel Report (.CSV)');
+        }
+
+        function triggerUniversalFileDownload(contentStr, fileName, mimeType, titleLabel) {
+            // 1. Trigger standard Blob download (Works on PC Chrome/Edge/Firefox & Mobile Chrome)
+            try {
+                const blob = new Blob([contentStr], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.setAttribute('download', fileName);
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 2500);
+            } catch (err) {
+                console.warn('Blob download fallback:', err);
+            }
+
+            // 2. Also open Export Modal with Data-URI Direct Download + Copy button (100% works inside Android WebView APK)
+            openExportFallbackModal(contentStr, fileName, mimeType, titleLabel);
+            showToast(`📥 ${titleLabel} તૈયાર છે! (Downloads ફોલ્ડર અથવા નીચેથી Save/Copy કરો)`);
+        }
+
+        function openExportFallbackModal(contentStr, fileName, mimeType, titleLabel) {
+            const modal = document.getElementById('export-fallback-modal');
+            const titleEl = document.getElementById('export-fallback-title');
+            const fileEl = document.getElementById('export-fallback-filename');
+            const textEl = document.getElementById('export-fallback-text');
+            const linkEl = document.getElementById('export-fallback-data-link');
+
+            if (!modal) return;
+            if (titleEl) titleEl.textContent = `📥 ${titleLabel}`;
+            if (fileEl) fileEl.textContent = fileName;
+            if (textEl) textEl.value = contentStr;
+
+            if (linkEl) {
+                const baseMime = mimeType.split(';')[0];
+                linkEl.href = `data:${baseMime};charset=utf-8,` + encodeURIComponent(contentStr);
+                linkEl.setAttribute('download', fileName);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExportFallbackModal() {
+            const modal = document.getElementById('export-fallback-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function copyFallbackExportText() {
+            const textEl = document.getElementById('export-fallback-text');
+            if (!textEl) return;
+            textEl.select();
+            textEl.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 બધો ડેટા Copy થઈ ગયો! હવે WhatsApp કે Notes માં Paste કરી શકો છો.');
+            } catch (e) {
+                showToast('Copy કરવા માટે બોક્સમાંથી Select All કરી Copy દબાવો.', 'info');
+            }
         }
 
         function downloadBackup() {
             const payload = JSON.stringify({ customers, entries, payments, cashSales, expenses, plantProfile }, null, 2);
             const fileName = `Priya_Mineral_Water_Backup_${getTodayStr()}.json`;
-            const blob = new Blob([payload], { type: 'application/json' });
-
-            // Mobile App (WebView / Android) & Mobile Browser Share/Save Support
-            try {
-                const fileObj = new File([blob], fileName, { type: 'application/json' });
-                if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-                    navigator.share({
-                        title: 'Priya Mineral Water Backup',
-                        text: 'RO Plant Full Data Backup File',
-                        files: [fileObj]
-                    }).then(() => {
-                        showToast('📲 ફોનમાં Backup ફાઈલ Share/Save થઈ ગઈ!');
-                    }).catch(() => {});
-                    return;
-                }
-            } catch (e) {
-                console.warn('Web Share fallback to download:', e);
-            }
-
-            // Standard Download (PC & Chrome Android)
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('⬇️ Backup ફાઈલ ડાઉનલોડ થઈ ગઈ! (Downloads ફોલ્ડરમાં જુઓ)');
+            triggerUniversalFileDownload(payload, fileName, 'application/json;charset=utf-8;', 'Full Data Backup (.JSON)');
         }
 
         function restoreBackup(event) {
