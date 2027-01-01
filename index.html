@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RO Plant Management SaaS - Developed by Bhavesh Dabhi</title>
+    <title>Priya Mineral Water - RO Plant Management</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2canvas for Monthly Bill PNG Image Download -->
@@ -50,206 +50,7 @@
 <body class="text-slate-800 min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- ========================================================== -->
-    <!-- DEMO MODE TOP WARNING BANNER (WHEN IN DEMO TRIAL MODE)     -->
-    <!-- ========================================================== -->
-    <div id="demo-mode-banner" class="hidden bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 px-3 py-2 shadow-md z-50 no-print">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-extrabold">
-            <div class="flex items-center gap-2 text-center sm:text-left">
-                <span class="text-base">🎭</span>
-                <span>DEMO TRIAL MODE ચાલુ છે — અહીં Demo Customers ઉમેરીને એપ ચેક કરી શકાય છે (Main Billing & Hisab લોક છે).</span>
-            </div>
-            <button type="button" onclick="exitDemoMode()" class="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold shadow shrink-0 transition">
-                🚀 Exit Demo & Create Real Account
-            </button>
-        </div>
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- SCREEN 0: ACCOUNT LOGIN & SIGNUP (GMAIL + MOBILE + DEMO)   -->
-    <!-- ========================================================== -->
-    <div id="auth-screen-modal" class="fixed inset-0 bg-gradient-to-br from-sky-950 via-blue-950 to-indigo-950 z-[70] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-sky-100 overflow-hidden my-auto">
-            <!-- Auth Header -->
-            <div class="bg-gradient-to-r from-sky-800 via-blue-800 to-indigo-900 text-white p-6 text-center">
-                <div class="w-14 h-14 mx-auto bg-white/15 rounded-2xl flex items-center justify-center border border-white/25 mb-3">
-                    <svg class="w-8 h-8 text-sky-200" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                    </svg>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">RO Plant Management SaaS</h1>
-                <p class="text-xs text-sky-200 mt-1">તમારું Account બનાવો અથવા Demo Customer થી એપ ચેક કરો</p>
-            </div>
-
-            <div class="p-6 space-y-4">
-                <!-- Instant Try Demo Customer Button -->
-                <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-extrabold text-amber-950">🎭 એપ ચેક કરવી છે? (Free Trial)</p>
-                        <p class="text-[11px] text-amber-800">Demo Customer ઉમેરીને એપ ચેક કરો (Main Billing બંધ રહેશે).</p>
-                    </div>
-                    <button type="button" onclick="enterDemoMode()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow shrink-0 transition">
-                        Try Demo
-                    </button>
-                </div>
-
-                <!-- Method 1: Continue with Google (Gmail) -->
-                <div>
-                    <button type="button" onclick="loginWithGoogleAccount()" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-sm border-2 border-slate-200 hover:border-sky-400 shadow-sm transition">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24">
-                            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-                            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                        </svg>
-                        <span>Continue with Google (Gmail Account)</span>
-                    </button>
-
-                    <!-- Quick Manual Gmail Form -->
-                    <div id="manual-gmail-box" class="hidden mt-3 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
-                        <p class="text-[11px] font-bold text-sky-900">તમારું નામ અને Gmail ID નાખીને Account બનાવો:</p>
-                        <input type="text" id="auth-gmail-name" placeholder="Full Name (દા.ત. Bhavesh Dabhi)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none">
-                        <input type="email" id="auth-gmail-email" placeholder="example@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none">
-                        <button type="button" onclick="completeManualGmailLogin()" class="w-full py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">
-                            ✅ Continue with Gmail
-                        </button>
-                    </div>
-                </div>
-
-                <div class="relative flex items-center justify-center">
-                    <div class="border-t border-slate-200 w-full"></div>
-                    <span class="bg-white px-3 text-[11px] font-bold text-slate-400 uppercase">OR (અથવા Mobile Number થી)</span>
-                    <div class="border-t border-slate-200 w-full"></div>
-                </div>
-
-                <!-- Method 2: Mobile Number Account Login -->
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Your Name (તમારું નામ) *</label>
-                        <input type="text" id="auth-mobile-name" placeholder="e.g., Bhavesh Dabhi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (મોબાઈલ નંબર) *</label>
-                        <div class="flex gap-2">
-                            <span class="px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-extrabold text-slate-700">+91</span>
-                            <input type="tel" id="auth-mobile-number" maxlength="10" inputmode="numeric" placeholder="9825012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold tracking-wider focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                        </div>
-                    </div>
-
-                    <!-- OTP Verification Box -->
-                    <div id="auth-otp-box" class="hidden bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-900">Enter 6-Digit OTP (ઓટીપી નાખો)</span>
-                            <span id="demo-otp-hint" class="text-[11px] font-mono font-extrabold bg-emerald-200/80 text-emerald-950 px-2 py-0.5 rounded"></span>
-                        </div>
-                        <input type="text" id="auth-otp-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="w-full px-3.5 py-2 rounded-xl border border-emerald-400 bg-white text-center text-lg font-extrabold tracking-widest focus:outline-none">
-                        <button type="button" onclick="verifyMobileOtpAndLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
-                            ✅ Verify OTP & Create Account
-                        </button>
-                    </div>
-
-                    <button type="button" id="send-otp-btn" onclick="sendMobileOtp()" class="w-full py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-sm shadow transition">
-                        📱 Send OTP & Login (મોબાઈલથી એકાઉન્ટ બનાવો)
-                    </button>
-                </div>
-
-                <div id="recaptcha-container"></div>
-
-                <p class="text-[11px] text-center text-slate-500 leading-relaxed">
-                    Continue કરવાથી તમે અમારી
-                    <button type="button" onclick="openPolicyFromAuth()" class="text-sky-700 font-bold underline">Privacy Policy</button>
-                    અને Terms સાથે સહમત થાઓ છો.
-                </p>
-            </div>
-
-            <div class="bg-slate-900 text-slate-300 text-center py-2 text-[11px] font-semibold">
-                Developed by <span class="text-sky-300 font-bold">Bhavesh Dabhi</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================== -->
-    <!-- FIRST-TIME PLANT SETUP WIZARD (WHITE-LABEL ONBOARDING)     -->
-    <!-- ========================================================== -->
-    <div id="setup-wizard-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[60] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-sky-100 overflow-hidden my-auto">
-            <div class="bg-gradient-to-r from-sky-800 via-blue-800 to-indigo-900 text-white p-6">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/40">
-                        🚀 White-Label RO Plant Setup
-                    </span>
-                    <button type="button" onclick="closeSetupWizard(); enterDemoMode();" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
-                        🎭 Try Demo First
-                    </button>
-                </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold mt-2">નવો RO Plant સેટઅપ કરો (Plant Setup Wizard)</h2>
-                <p class="text-xs sm:text-sm text-sky-100 mt-1">તમારા RO Plant નું નામ, અલગ Cloud Sync ID અને Admin PIN સેટ કરો. આખું સોફ્ટવેર તમારા પ્લાન્ટના નામે તૈયાર થઈ જશે.</p>
-            </div>
-
-            <form onsubmit="completeFirstTimeSetup(event)" class="p-6 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">1. RO Plant / Company Name (પ્લાન્ટનું નામ) *</label>
-                        <input type="text" id="wiz-plant-name" required placeholder="e.g., Ganga Mineral Water / Shreeji RO Plant" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">2. Owner Name (માલિકનું નામ) *</label>
-                        <input type="text" id="wiz-owner-name" required placeholder="e.g., Bhaveshbhai Dabhi" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">3. Plant Mobile Number (મોબાઈલ) *</label>
-                        <input type="tel" id="wiz-owner-phone" required placeholder="e.g., 9825012345" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">4. Tagline / Slogan</label>
-                        <input type="text" id="wiz-tagline" value="Pure & Hygienic RO Drinking Water" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">5. Plant GSTIN (Optional)</label>
-                        <input type="text" id="wiz-gst" placeholder="e.g., 24AABCP1234F1Z5" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">6. Plant Address (સરનામું)</label>
-                        <input type="text" id="wiz-address" placeholder="Plot No, GIDC / Road, City, Gujarat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-extrabold text-sky-950 mb-1">7. Unique Plant Cloud Sync ID *</label>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="wiz-sync-code" required placeholder="e.g., ganga-ro-01" class="w-full px-3.5 py-2 rounded-xl border border-sky-300 bg-white font-mono font-bold text-sm text-sky-900 focus:outline-none">
-                            <button type="button" onclick="generateUniquePlantId()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shrink-0">Auto</button>
-                        </div>
-                        <p class="text-[10px] text-sky-800 mt-1">આ ID થી તમારા પ્લાન્ટનો ડેટા અલગ અને સુરક્ષિત રહેશે.</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-amber-950 mb-1">8. Owner Admin Security PIN *</label>
-                        <input type="text" id="wiz-admin-pin" required maxlength="8" inputmode="numeric" value="1234" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white font-mono font-extrabold text-base text-center tracking-widest text-slate-900 focus:outline-none">
-                        <p class="text-[10px] text-amber-800 mt-1">આ PIN વગર Delivery Boy કોઈ એન્ટ્રી Delete કે હિસાબ જોઈ શકશે નહીં.</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                    <label class="cursor-pointer text-xs font-bold text-indigo-700 hover:underline">
-                        📂 પહેલેથી Backup ફાઈલ છે? Restore કરો
-                        <input type="file" accept=".json,application/json" onchange="restoreBackupFromWizard(event)" class="hidden">
-                    </label>
-                    <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
-                        ✅ Start My RO Plant Software
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Custom Confirmation Modal -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -270,7 +71,7 @@
                 <span class="text-2xl">🔐</span>
                 <h3 class="text-lg font-extrabold text-slate-900">Owner Admin Unlock</h3>
             </div>
-            <p class="text-xs text-slate-500 mb-4">એન્ટ્રી Delete, ગ્રાહક Edit, હિસાબ રિપોર્ટ અને Plant Settings ખોલવા માટે તમારો Admin PIN નાખો.</p>
+            <p class="text-xs text-slate-500 mb-4">એન્ટ્રી Delete, ગ્રાહક Edit, Excel રિપોર્ટ અને Settings ખોલવા માટે તમારો Admin PIN નાખો (Default: <strong>1234</strong>).</p>
             <form onsubmit="submitAdminPin(event)" class="space-y-4">
                 <input type="password" id="admin-pin-input" maxlength="8" inputmode="numeric" placeholder="Enter Admin PIN" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-extrabold tracking-widest focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 <div class="flex justify-end gap-2">
@@ -281,7 +82,7 @@
         </div>
     </div>
 
-    <!-- Edit Daily Water Entry Modal -->
+    <!-- Edit Daily Water Entry Modal (Without Deleting) -->
     <div id="edit-entry-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -336,7 +137,7 @@
     <header class="bg-gradient-to-r from-sky-800 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-2.5 gap-2">
-                <!-- Left: Dynamic Plant Logo + Dynamic Plant Title + Active Screen Subtitle -->
+                <!-- Left: Plant Logo + Priya Mineral Water + Active Screen Subtitle -->
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div onclick="switchTab('daily')" class="cursor-pointer bg-white/15 p-1.5 rounded-xl backdrop-blur-sm border border-white/20 shrink-0 flex items-center justify-center w-10 h-10 overflow-hidden">
                         <img id="header-plant-logo" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-lg bg-white p-0.5">
@@ -346,7 +147,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h1 id="header-plant-title" onclick="switchTab('daily')" class="cursor-pointer text-base sm:text-xl font-extrabold tracking-tight truncate">RO Plant Manager</h1>
+                            <h1 id="header-plant-title" onclick="switchTab('daily')" class="cursor-pointer text-base sm:text-xl font-extrabold tracking-tight truncate">Priya Mineral Water</h1>
                             <span id="live-sync-badge" onclick="forceReconnectCloud()" title="Click to test/reconnect Live Sync" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
                                 <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
                                 <span id="sync-badge-text">Connecting...</span>
@@ -356,13 +157,8 @@
                     </div>
                 </div>
 
-                <!-- Right: Account Profile Pill + Role Lock Pill + 3-Dot Navigation Button -->
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
-                    <button onclick="switchTab('profile')" class="hidden md:flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2.5 py-2 rounded-xl font-bold text-xs transition" title="My Account Profile">
-                        <span>👤</span>
-                        <span id="header-user-name" class="max-w-[90px] truncate">Account</span>
-                    </button>
-
+                <!-- Right: Role Lock Pill + 3-Dot Navigation Button -->
+                <div class="flex items-center gap-2 shrink-0 relative">
                     <button id="role-toggle-btn" onclick="handleRoleToggle()" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition" title="Switch between Delivery Boy & Owner Admin">
                         <span id="role-icon">🚚</span>
                         <span id="role-label" class="hidden sm:inline">Delivery Mode</span>
@@ -379,83 +175,53 @@
 
                     <!-- 3-Dot Dropdown App Drawer -->
                     <div id="app-menu-dropdown" class="hidden absolute right-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 overflow-hidden">
-                        <!-- Signed-in Account Mini Header -->
-                        <div onclick="selectMenuTab('profile')" class="cursor-pointer px-4 py-2.5 border-b border-slate-100 bg-sky-50/80 hover:bg-sky-100/70 flex items-center justify-between transition">
-                            <div class="min-w-0">
-                                <p id="menu-account-name" class="text-xs font-extrabold text-slate-900 truncate">User Account</p>
-                                <p id="menu-account-sub" class="text-[10px] text-slate-500 truncate">Tap to view Profile</p>
-                            </div>
-                            <span id="menu-plant-code-tag" class="text-[10px] font-mono font-bold text-sky-700 bg-white border border-sky-200 px-2 py-0.5 rounded shrink-0"></span>
+                        <div class="px-4 py-2 border-b border-slate-100 bg-slate-50/80">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Navigation Menu (મેનુ)</p>
                         </div>
-
-                        <div class="p-1.5 space-y-1 max-h-[60vh] overflow-y-auto">
-                            <button onclick="selectMenuTab('daily')" id="tab-daily" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2.5 bg-sky-50 text-sky-900 transition">
+                        <div class="p-1.5 space-y-1">
+                            <button onclick="selectMenuTab('daily')" id="tab-daily" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2.5 bg-sky-50 text-sky-900 transition">
                                 <span>📝</span>
                                 <span>Daily Entry (રોજની એન્ટ્રી)</span>
                             </button>
-                            <button onclick="selectMenuTab('history')" id="tab-history" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('history')" id="tab-history" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>📜</span>
-                                <span>All Supply History (બધી એન્ટ્રી)</span>
+                                <span>All History & Report (બધી એન્ટ્રી)</span>
                             </button>
-                            <button onclick="selectMenuTab('billhistory')" id="tab-billhistory" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-indigo-800 bg-indigo-50/60 hover:bg-indigo-100/80 transition">
-                                <span>🗂️</span>
-                                <span>All Monthly Bills & PDF (બધા બિલ)</span>
-                            </button>
-                            <button onclick="selectMenuTab('billing')" id="tab-billing" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
-                                <span>🧾</span>
-                                <span>Generate Monthly Bill (માસિક બિલ)</span>
-                            </button>
-                            <button onclick="selectMenuTab('cashsale')" id="tab-cashsale" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('cashsale')" id="tab-cashsale" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>💵</span>
                                 <span>Plant Cash Sale (રોકડ વેચાણ)</span>
                             </button>
-                            <button onclick="selectMenuTab('customerlist')" id="tab-customerlist" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('customerlist')" id="tab-customerlist" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>📋</span>
                                 <span>All Customers List (ગ્રાહક યાદી)</span>
                             </button>
-                            <button onclick="selectMenuTab('customers')" id="tab-customers" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('customers')" id="tab-customers" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>➕</span>
                                 <span>Add / Edit Customer (નવો ગ્રાહક)</span>
                             </button>
-                            <button onclick="selectMenuTab('payments')" id="tab-payments" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('billing')" id="tab-billing" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                                <span>🧾</span>
+                                <span>Monthly Bill (GST / Non-GST)</span>
+                            </button>
+                            <button onclick="selectMenuTab('payments')" id="tab-payments" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>💰</span>
                                 <span>Payment Jama (પેમેન્ટ જમા)</span>
                             </button>
-                            <button onclick="selectMenuTab('expenses')" id="tab-expenses" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('expenses')" id="tab-expenses" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>🛠️</span>
                                 <span>Plant Kharcho / Maintenance</span>
                             </button>
-                            <button onclick="selectMenuTab('hisab')" id="tab-hisab" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-emerald-800 bg-emerald-50/60 hover:bg-emerald-100/80 transition">
+                            <button onclick="selectMenuTab('hisab')" id="tab-hisab" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-emerald-800 bg-emerald-50/60 hover:bg-emerald-100/80 transition">
                                 <span>📊</span>
                                 <span>Owner Hisab & Profit (હિસાબ)</span>
                             </button>
-                            <button onclick="selectMenuTab('settings')" id="tab-settings" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+                            <button onclick="selectMenuTab('settings')" id="tab-settings" class="nav-tab admin-only-el hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>⚙️</span>
                                 <span>Plant Profile, Logo, PIN & Sync</span>
                             </button>
-
-                            <div class="border-t border-slate-100 my-1 pt-1"></div>
-
-                            <!-- Try Demo Customer / Account Profile / About / Privacy -->
-                            <button onclick="closeAppMenu(); toggleDemoModeFromMenu()" id="menu-demo-toggle-btn" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2.5 text-amber-800 bg-amber-50 hover:bg-amber-100 transition">
-                                <span>🎭</span>
-                                <span id="menu-demo-toggle-label">Try Demo Customer Mode</span>
-                            </button>
-                            <button onclick="selectMenuTab('profile')" id="tab-profile" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-indigo-800 hover:bg-indigo-50 transition">
-                                <span>👤</span>
-                                <span>My Account Profile (એકાઉન્ટ)</span>
-                            </button>
-                            <button onclick="selectMenuTab('about')" id="tab-about" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
-                                <span>ℹ️</span>
-                                <span>About App (એપ વિશે માહિતી)</span>
-                            </button>
-                            <button onclick="selectMenuTab('privacy')" id="tab-privacy" class="nav-tab w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
-                                <span>🛡️</span>
-                                <span>Privacy Policy & Terms</span>
-                            </button>
                         </div>
 
-                        <!-- Backup & Restore Tools -->
+                        <!-- Backup & Restore Tools (Accessible on Mobile App & PC) -->
                         <div class="border-t border-slate-100 mt-1 pt-2 px-3 pb-2 bg-slate-50/90 space-y-1.5">
                             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-1">💾 Mobile & PC Backup / Restore</p>
                             <div class="grid grid-cols-2 gap-1.5">
@@ -466,11 +232,6 @@
                                 </label>
                             </div>
                             <button onclick="closeAppMenu(); exportCSV()" class="admin-only-el hidden w-full px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold text-center transition">📊 Export Full Excel (.CSV)</button>
-                        </div>
-
-                        <!-- Permanent Developer Attribution -->
-                        <div class="bg-slate-900 text-slate-300 text-center py-1.5 px-3 text-[10px] font-semibold">
-                            Developed by <span class="text-sky-300 font-bold">Bhavesh Dabhi</span>
                         </div>
                     </div>
                 </div>
@@ -485,6 +246,7 @@
         <!-- TAB 1: DAILY ENTRY (DEFAULT MAIN SCREEN)   -->
         <!-- ========================================== -->
         <section id="view-daily" class="space-y-5">
+
             <!-- Quick Summary Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
                 <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-sky-100 flex items-center justify-between">
@@ -577,18 +339,15 @@
                     </div>
                 </div>
 
+                <!-- Empty State if no customers -->
                 <div id="no-customers-banner" class="hidden text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
                     <p class="text-slate-600 font-medium mb-3">હજુ સુધી કોઈ ગ્રાહક ઉમેરેલ નથી. પહેલા ગ્રાહક અથવા કંપની ઉમેરો.</p>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <button onclick="switchTab('customers')" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-semibold shadow transition">
-                            ➕ Add First Customer (નવો ગ્રાહક ઉમેરો)
-                        </button>
-                        <button onclick="enterDemoMode()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-sm font-bold shadow transition">
-                            🎭 Load Demo Customers
-                        </button>
-                    </div>
+                    <button onclick="switchTab('customers')" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-semibold shadow transition">
+                        ➕ Add First Customer (નવો ગ્રાહક ઉમેરો)
+                    </button>
                 </div>
 
+                <!-- Customer Entry Cards Grid -->
                 <div id="daily-entry-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
@@ -599,16 +358,10 @@
                         <h3 class="text-base font-bold text-slate-800">Entries Log for Selected Date (પસંદ કરેલ તારીખની એન્ટ્રી)</h3>
                         <span id="log-date-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full"></span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="switchTab('billhistory')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">
-                            <span>🗂️</span>
-                            <span>All Monthly Bills & PDF</span>
-                        </button>
-                        <button onclick="switchTab('history')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">
-                            <span>📜</span>
-                            <span>All History</span>
-                        </button>
-                    </div>
+                    <button onclick="switchTab('history')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">
+                        <span>📜</span>
+                        <span>All History & Report (બધી એન્ટ્રી જુઓ)</span>
+                    </button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -629,7 +382,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- TAB: ALL SUPPLY HISTORY & REPORT DOWNLOAD  -->
+        <!-- TAB: ALL HISTORY & REPORT DOWNLOAD         -->
         <!-- ========================================== -->
         <section id="view-history" class="hidden space-y-6">
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
@@ -643,6 +396,7 @@
                     </button>
                 </div>
 
+                <!-- Report Download & Period Filter Controls -->
                 <div class="bg-sky-50/70 border border-sky-200/90 rounded-2xl p-4 mb-5 space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div>
@@ -673,6 +427,7 @@
                         </div>
                     </div>
 
+                    <!-- Custom Date Range & Customer Filter Row -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sky-200/70">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">From Date (કઈ તારીખથી)</label>
@@ -691,6 +446,7 @@
                     </div>
                 </div>
 
+                <!-- Filtered Summary Strip -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <p class="text-[10px] font-bold uppercase text-slate-500">Total Entries</p>
@@ -710,6 +466,7 @@
                     </div>
                 </div>
 
+                <!-- All History Entries Table -->
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -724,86 +481,6 @@
                             </tr>
                         </thead>
                         <tbody id="all-history-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- TAB: ALL MONTHLY BILLS HISTORY & PDF       -->
-        <!-- ========================================== -->
-        <section id="view-billhistory" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-slate-900">🗂️ All Monthly Bills History & PDF Download (બધા મહિનાના બિલ)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">દરેક મહિનાના બધા ગ્રાહકોના બિલ એકસાથે જુઓ અને કોઈ પણ ગ્રાહકનું બિલ ખોલીને સીધું PDF ડાઉનલોડ / Print કરો.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="switchTab('billing')" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow transition">
-                            🧾 Open Single Bill Maker
-                        </button>
-                        <button onclick="switchTab('daily')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                            ← Back
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Filter Bar for All Monthly Bills -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 mb-5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-indigo-950 mb-1">Select Billing Month (મહિનો પસંદ કરો)</label>
-                        <select id="bh-month-filter" onchange="renderAllMonthlyBillsHistory()" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-xs sm:text-sm font-extrabold text-slate-800 focus:outline-none">
-                            <option value="ALL">All Months (બધા મહિના)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-indigo-950 mb-1">Filter Customer (ગ્રાહક પસંદ કરો)</label>
-                        <select id="bh-customer-filter" onchange="renderAllMonthlyBillsHistory()" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none">
-                            <option value="">All Customers (બધા ગ્રાહકો)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-indigo-950 mb-1">Search Bill / Customer</label>
-                        <input type="text" id="bh-search-input" oninput="renderAllMonthlyBillsHistory()" placeholder="🔍 Search name or month..." class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-xs sm:text-sm focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- Summary Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-slate-500">Total Monthly Bills</p>
-                        <p id="bh-stat-count" class="text-lg font-extrabold text-slate-800 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-blue-700">Total Current Billed</p>
-                        <p id="bh-stat-billed" class="text-lg font-extrabold text-blue-800 mt-0.5">₹0.00</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-emerald-700">Total Jama in Month</p>
-                        <p id="bh-stat-paid" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0.00</p>
-                    </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-amber-700">Total Net Payable</p>
-                        <p id="bh-stat-payable" class="text-lg font-extrabold text-amber-800 mt-0.5">₹0.00</p>
-                    </div>
-                </div>
-
-                <!-- All Monthly Bills Table -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                                <th class="py-3 px-4 rounded-tl-xl">Month (મહિનો)</th>
-                                <th class="py-3 px-4">Invoice No</th>
-                                <th class="py-3 px-4">Customer / Company</th>
-                                <th class="py-3 px-4">Supply Summary</th>
-                                <th class="py-3 px-4 text-right">Month Bill (₹)</th>
-                                <th class="py-3 px-4 text-right">Net Payable (₹)</th>
-                                <th class="py-3 px-4 text-right rounded-tr-xl">PDF / View Bill</th>
-                            </tr>
-                        </thead>
-                        <tbody id="all-bill-history-body" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
                 </div>
             </div>
@@ -1026,15 +703,10 @@
         <section id="view-billing" class="hidden space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 no-print">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Generate Monthly Bill (માસિક બિલ બનાવો અને PDF ડાઉનલોડ કરો)</h2>
-                        <p class="text-xs text-slate-500">ગ્રાહક અને મહિનો પસંદ કરો અથવા બધા મહિનાના બિલની યાદી જુઓ.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="switchTab('billhistory')" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow transition">
-                            🗂️ View All Monthly Bills History
-                        </button>
-                    </div>
+                    <h2 class="text-lg font-bold text-slate-800">Generate Monthly Bill (માસિક બિલ બનાવો અને મોકલો)</h2>
+                    <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                        Automatic GST / Non-GST Selection
+                    </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
@@ -1064,9 +736,6 @@
 
                 <!-- Action Buttons -->
                 <div id="bill-actions-bar" class="hidden flex-wrap items-center gap-3 mt-5 pt-4 border-t border-slate-100">
-                    <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
-                        <span>📄 Download PDF / Print Bill</span>
-                    </button>
                     <button onclick="sendMonthlyBillWhatsApp()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
                         <span>📲 Send on WhatsApp</span>
                     </button>
@@ -1074,7 +743,10 @@
                         <span>✉️ Send via Email</span>
                     </button>
                     <button onclick="downloadBillAsImage()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow transition">
-                        <span>🖼️ Download Image (PNG)</span>
+                        <span>🖼️ Download Bill Image (PNG)</span>
+                    </button>
+                    <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow transition">
+                        <span>🖨️ Print / Save PDF</span>
                     </button>
                 </div>
             </div>
@@ -1089,7 +761,7 @@
                                 <div class="flex items-center gap-2">
                                     <span id="inv-badge-type" class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800">TAX INVOICE</span>
                                 </div>
-                                <h1 id="inv-plant-name" class="text-2xl font-extrabold text-sky-900 mt-1">RO MINERAL WATER</h1>
+                                <h1 id="inv-plant-name" class="text-2xl font-extrabold text-sky-900 mt-1">PRIYA MINERAL WATER</h1>
                                 <p id="inv-plant-tagline" class="text-xs text-slate-600">Pure & Hygienic RO Drinking Water</p>
                                 <p id="inv-plant-address" class="text-xs text-slate-600 mt-1"></p>
                                 <p id="inv-plant-contact" class="text-xs text-slate-600"></p>
@@ -1098,7 +770,7 @@
                         </div>
                         <div class="sm:text-right bg-slate-50 p-3.5 rounded-xl border border-slate-200 w-full sm:w-auto">
                             <p class="text-xs text-slate-500 uppercase font-semibold">Invoice No.</p>
-                            <p id="inv-number" class="text-base font-bold text-slate-900">INV-001</p>
+                            <p id="inv-number" class="text-base font-bold text-slate-900">PMW-001</p>
                             <p class="text-xs text-slate-500 uppercase font-semibold mt-2">Bill Date</p>
                             <p id="inv-date" class="text-sm font-semibold text-slate-800"></p>
                             <p class="text-xs text-slate-500 uppercase font-semibold mt-2">Billing Month</p>
@@ -1150,7 +822,7 @@
                             <div>
                                 <p class="font-bold text-slate-800 mb-1">Bank & UPI Payment Details:</p>
                                 <p id="inv-bank-details" class="whitespace-pre-line leading-relaxed"></p>
-                                <p id="inv-thank-you-text" class="mt-2 text-slate-500 italic">Thank you for your business!</p>
+                                <p class="mt-2 text-slate-500 italic">Thank you for choosing Priya Mineral Water!</p>
                             </div>
                         </div>
                         <div class="w-full sm:w-72 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
@@ -1185,11 +857,6 @@
                                 <span id="inv-net-payable">₹0.00</span>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                        <span>Computer Generated Invoice</span>
-                        <span>Software Developed by Bhavesh Dabhi</span>
                     </div>
                 </div>
             </div>
@@ -1239,6 +906,7 @@
                 </form>
             </div>
 
+            <!-- Payment History Table -->
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
                 <h3 class="text-base font-bold text-slate-800 mb-4">Recent Payments History (જમા થયેલ પેમેન્ટની યાદી)</h3>
                 <div class="overflow-x-auto">
@@ -1317,10 +985,11 @@
                     </div>
                     <div class="sm:col-span-2 lg:col-span-5">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Details / Person / Vehicle Note (વિગત)</label>
-                        <input type="text" id="exp-note" placeholder="e.g., Delivery Boy Salary / Tempo Diesel / 2 RO Sediment Filters" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none">
+                        <input type="text" id="exp-note" placeholder="e.g., Delivery Boy Raju Salary / Tempo Diesel / 2 RO Sediment Filters" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none">
                     </div>
                 </form>
 
+                <!-- Filter & Expenses Table -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <h3 class="text-base font-bold text-slate-800">Plant Expenses History (ખર્ચની યાદી)</h3>
                     <div class="flex items-center gap-2">
@@ -1380,6 +1049,7 @@
                     </div>
                 </div>
 
+                <!-- Summary KPI Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                     <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
                         <p class="text-[11px] font-bold uppercase text-emerald-800">1. Total Aavak (કુલ રોકડ + બિલ જમા આવક)</p>
@@ -1451,24 +1121,19 @@
             <div class="bg-gradient-to-br from-sky-900 via-teal-900 to-emerald-900 text-white rounded-2xl p-6 shadow-md border border-teal-700/60">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="space-y-1 max-w-2xl">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                                Isolated Multi-Plant Cloud Sync (PC + Mobile)
-                            </span>
-                            <button type="button" onclick="openSetupWizard()" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
-                                🚀 Launch New Plant Setup Wizard
-                            </button>
-                        </div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                            Automatic Live Cloud Sync (PC + Mobile)
+                        </span>
                         <h2 class="text-xl font-bold">Multi-Device Live Sync (મોબાઈલ અને PC લાઈવ કનેક્ટ)</h2>
                         <p class="text-xs text-sky-100 leading-relaxed">
-                            દરેક RO Plant માટે અલગ <strong>Plant Sync Code</strong> હોય છે. તમારા PC અને Delivery Boy ના મોબાઈલમાં એકસરખો <strong>Plant Sync Code</strong> રાખવાથી માત્ર તમારા જ પ્લાન્ટનો ડેટા લાઈવ અપડેટ થશે.
+                            તમારું સોફ્ટવેર ઓટોમેટિક <strong>Priya Mineral Water Cloud</strong> સાથે જોડાયેલું છે. તમારા PC અને Delivery Boy ના મોબાઈલમાં એકસરખો <strong>Plant Sync Code</strong> રાખવાથી બધી એન્ટ્રી લાઈવ અપડેટ થશે.
                         </p>
                         <p id="cloud-sync-diagnostic" class="text-[11px] font-mono text-amber-200 pt-1">Status: Initializing cloud connection...</p>
                     </div>
                     <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
                         <div>
-                            <label class="block text-[11px] font-semibold text-sky-200 mb-1">Unique Plant Sync Code:</label>
-                            <input type="text" id="sync-room-code" placeholder="e.g. ganga-ro-01" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-sm focus:outline-none w-full sm:w-48">
+                            <label class="block text-[11px] font-semibold text-sky-200 mb-1">Plant Sync Code:</label>
+                            <input type="text" id="sync-room-code" value="priya-ro-plant-01" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-mono font-bold text-sm focus:outline-none w-full sm:w-48">
                         </div>
                         <button type="button" onclick="connectLiveSync()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow transition">
                             Connect / Sync Now
@@ -1478,14 +1143,14 @@
             </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
-                <h2 class="text-lg font-bold text-slate-800 mb-1">RO Plant White-Label Profile, Logo, PIN & Bank Details</h2>
-                <p class="text-xs text-slate-500 mb-5">અહીં સેવ કરેલું Plant Name, Logo, 2 Contact Persons, Bank Account, 2 UPI IDs અને QR Code તમારા આખા સોફ્ટવેર, WhatsApp SMS અને માસિક GST/Non-GST બિલમાં ઓટોમેટિક છપાશે.</p>
+                <h2 class="text-lg font-bold text-slate-800 mb-1">RO Plant Profile, Logo, PIN & Bank Details</h2>
+                <p class="text-xs text-slate-500 mb-5">અહીં સેવ કરેલો Logo, 2 Contact Persons, Bank Account, 2 UPI IDs અને QR Code તમારા માસિક GST/Non-GST બિલમાં ઓટોમેટિક છપાશે.</p>
 
                 <form onsubmit="savePlantProfile(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <p class="text-xs font-extrabold text-amber-900">🔐 Owner Admin Security PIN (માલિકનો ગુપ્ત PIN)</p>
-                            <p class="text-[11px] text-amber-700">Delivery Boy આ PIN વગર કોઈ એન્ટ્રી Delete, હિસાબ કે ગ્રાહક Edit કરી શકશે નહીં.</p>
+                            <p class="text-[11px] text-amber-700">Delivery Boy આ PIN વગર કોઈ એન્ટ્રી Delete કે ગ્રાહક Edit કરી શકશે નહીં.</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="text" id="set-admin-pin" maxlength="8" inputmode="numeric" placeholder="1234" class="w-32 px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-center font-mono font-extrabold text-base text-slate-900 focus:outline-none">
@@ -1499,7 +1164,7 @@
                                 <span id="placeholder-logo" class="text-[10px] text-slate-400 text-center px-1">No Logo</span>
                             </div>
                             <div class="space-y-1.5">
-                                <label class="block text-xs font-bold text-slate-700">1. RO Plant Logo (હેડર અને બિલ માટે)</label>
+                                <label class="block text-xs font-bold text-slate-700">1. Priya Mineral Water Logo (હેડર અને બિલ માટે)</label>
                                 <div class="flex flex-wrap gap-2">
                                     <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition">
                                         📷 Upload Logo
@@ -1529,8 +1194,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plant / Company Name *</label>
-                        <input type="text" id="set-plant-name" required placeholder="e.g., Ganga Mineral Water" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plant / Company Name</label>
+                        <input type="text" id="set-plant-name" value="Priya Mineral Water" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline / Slogan</label>
@@ -1542,7 +1207,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Plant Email ID (ઈમેઈલ)</label>
-                        <input type="email" id="set-plant-email" placeholder="e.g., plant@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <input type="email" id="set-plant-email" placeholder="e.g., priyamineralwater@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
                     <div class="md:col-span-2 bg-sky-50/70 p-4 rounded-2xl border border-sky-200/80 space-y-3">
@@ -1591,7 +1256,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI ID 1 (GPay / PhonePe / Paytm)</label>
-                                <input type="text" id="set-upi-1" placeholder="e.g., roplant@okaxis" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input type="text" id="set-upi-1" placeholder="e.g., priyamineral@okaxis" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI ID 2 (Optional બીજું UPI ID)</label>
@@ -1602,7 +1267,7 @@
 
                     <div class="md:col-span-2 flex flex-wrap justify-between items-center gap-3 pt-2">
                         <button type="button" onclick="clearAllDataConfirm()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs border border-red-200 transition">
-                            ⚠️ Reset All Data & Setup Wizard
+                            ⚠️ Reset All Data (બધો ડેટા સાફ કરો)
                         </button>
                         <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm shadow transition">
                             💾 Save Plant Settings
@@ -1612,200 +1277,12 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- TAB: MY ACCOUNT PROFILE (GMAIL / MOBILE)   -->
-        <!-- ========================================== -->
-        <section id="view-profile" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 max-w-3xl mx-auto">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center text-2xl font-extrabold shadow shrink-0 overflow-hidden">
-                            <img id="prof-avatar-img" src="" alt="User" class="hidden w-full h-full object-cover">
-                            <span id="prof-avatar-initial">U</span>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h2 id="prof-display-name" class="text-xl font-extrabold text-slate-900">User Account</h2>
-                                <span id="prof-auth-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Verified</span>
-                            </div>
-                            <p id="prof-contact-info" class="text-xs sm:text-sm text-slate-600 mt-0.5">-</p>
-                            <p id="prof-uid-text" class="text-[11px] font-mono text-slate-400 mt-0.5">Account ID: -</p>
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="logoutUserAccount()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition">
-                        🚪 Logout / Switch Account
-                    </button>
-                </div>
-
-                <form onsubmit="saveUserProfileChanges(event)" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (તમારું નામ) *</label>
-                        <input type="text" id="prof-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Login Method (એકાઉન્ટ પ્રકાર)</label>
-                        <input type="text" id="prof-edit-method" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-600">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Gmail Address (ઈમેઈલ)</label>
-                        <input type="email" id="prof-edit-email" placeholder="example@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (મોબાઈલ નંબર)</label>
-                        <input type="tel" id="prof-edit-phone" placeholder="9825012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-
-                    <div class="sm:col-span-2 bg-sky-50/80 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-extrabold text-sky-950">Connected RO Plant Workspace</p>
-                            <p id="prof-connected-plant" class="text-xs text-sky-800 mt-0.5">-</p>
-                        </div>
-                        <button type="button" onclick="openSetupWizard()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
-                            🔄 Change / Setup Plant
-                        </button>
-                    </div>
-
-                    <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="switchTab('daily')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
-                            Back
-                        </button>
-                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow transition">
-                            💾 Update Profile
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- TAB: ABOUT APP & DEVELOPER                 -->
-        <!-- ========================================== -->
-        <section id="view-about" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 max-w-3xl mx-auto space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-700 to-indigo-800 text-white flex items-center justify-center shadow">
-                            <svg class="w-8 h-8 text-sky-200" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-xl font-extrabold text-slate-900">RO Plant Management SaaS</h2>
-                            <p class="text-xs text-slate-500">Version 3.5 • White-Label Multi-Plant Edition</p>
-                        </div>
-                    </div>
-                    <button onclick="switchTab('daily')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                        ← Back to App
-                    </button>
-                </div>
-
-                <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                    <p>
-                        <strong>RO Plant Management SaaS</strong> એ મિનરલ વોટર પ્લાન્ટ અને 20L જાર સપ્લાય બિઝનેસ માટે તૈયાર કરવામાં આવેલું સંપૂર્ણ ડિજિટલ મેનેજમેન્ટ સોફ્ટવેર છે.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                            <p class="font-bold text-slate-800 text-xs">📝 Daily Supply & WhatsApp SMS</p>
-                            <p class="text-xs text-slate-500 mt-1">રોજની 20L જાર અને છૂટક લિટરની એન્ટ્રી તથા ગ્રાહકને સીધો WhatsApp મેસેજ.</p>
-                        </div>
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                            <p class="font-bold text-slate-800 text-xs">🗂️ All Monthly Bills & PDF</p>
-                            <p class="text-xs text-slate-500 mt-1">દરેક મહિનાના બધા ગ્રાહકોના GST/Non-GST બિલની યાદી અને PDF ડાઉનલોડ.</p>
-                        </div>
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                            <p class="font-bold text-slate-800 text-xs">🎭 Demo Customer Trial Mode</p>
-                            <p class="text-xs text-slate-500 mt-1">નવા ગ્રાહકો માટે Demo Customer ઉમેરીને એપ ચેક કરવાની સુવિધા.</p>
-                        </div>
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                            <p class="font-bold text-slate-800 text-xs">📊 Owner Profit & Expense Hisab</p>
-                            <p class="text-xs text-slate-500 mt-1">રોકડ વેચાણ, બાકી લેણું, મેઈન્ટેનન્સ ખર્ચ અને ચોખ્ખા નફાનો સંપૂર્ણ હિસાબ.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-gradient-to-r from-sky-900 to-indigo-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Software Architect & Developer</p>
-                        <p class="text-lg font-extrabold mt-0.5">Developed by Bhavesh Dabhi</p>
-                        <p class="text-xs text-sky-200 mt-0.5">Custom Web, Android App & SaaS Business Solutions</p>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 text-xs font-bold">
-                        © 2027 All Rights Reserved
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- TAB: PRIVACY POLICY & TERMS                -->
-        <!-- ========================================== -->
-        <section id="view-privacy" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 max-w-3xl mx-auto space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">🛡️ Privacy Policy & Terms of Use</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Last Updated: January 2027 • RO Plant Management SaaS</p>
-                    </div>
-                    <button onclick="closePrivacyOrBack()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                        ← Back
-                    </button>
-                </div>
-
-                <div class="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">1. Information We Collect (માહિતીનો સંગ્રહ)</h3>
-                        <p>When you create an account using Google (Gmail) or Mobile Number, we collect your name, email address, or phone number solely for account authentication and linking your RO Plant workspace. Business records (customer names, phone numbers, water delivery logs, invoices, and expenses) are entered by you to manage your business operations.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">2. Data Isolation & Security (ડેટા સુરક્ષા)</h3>
-                        <p>Each RO Plant operates on an isolated workspace identified by its unique <strong>Plant Sync ID</strong>. Your business data is stored securely in encrypted cloud storage (Google Firebase) and locally on your device so you can work offline as well. We never sell, rent, or share your customer lists or financial data with any third party.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">3. Demo Mode Usage</h3>
-                        <p>Demo mode provides temporary sample data stored locally in your browser/app session for product evaluation purposes only. Official billing and cloud synchronization require a registered plant workspace.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-sm mb-1">4. Developer & Support Contact</h3>
-                        <p>This software is developed and maintained by <strong>Bhavesh Dabhi</strong>. For technical support, white-label licensing, or data deletion inquiries, please contact the developer directly.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
     </main>
-
-    <!-- Permanent White-Label SaaS Footer -->
-    <footer class="bg-white border-t border-slate-200/80 py-3 px-4 mt-8 no-print">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span class="font-bold text-slate-700" id="footer-plant-name">RO Plant Management SaaS</span>
-                <span>•</span>
-                <span id="footer-sync-id" class="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded text-slate-600"></span>
-                <span>•</span>
-                <button onclick="switchTab('about')" class="hover:text-sky-700 font-semibold">About</button>
-                <span>•</span>
-                <button onclick="switchTab('privacy')" class="hover:text-sky-700 font-semibold">Privacy Policy</button>
-            </div>
-            <div class="font-semibold text-slate-600">
-                Developed by <span class="text-sky-700 font-extrabold">Bhavesh Dabhi</span>
-            </div>
-        </div>
-    </footer>
 
     <!-- Application JavaScript Logic -->
     <script>
-        const STORAGE_KEY = 'ro_plant_whitelabel_saas_v1';
-        const USER_AUTH_KEY = 'ro_plant_saas_user_auth_v1';
+        const STORAGE_KEY = 'priya_mineral_water_v2';
         let isAdminMode = false;
-        let isDemoMode = false;
-        let returnedToAuthFromPrivacy = false;
-
-        let currentUserAccount = null;
-        let generatedDemoOtp = '';
 
         let customers = [];
         let entries = [];
@@ -1813,8 +1290,7 @@
         let cashSales = [];
         let expenses = [];
         let plantProfile = {
-            isConfigured: false,
-            name: '',
+            name: 'Priya Mineral Water',
             tagline: 'Pure & Hygienic RO Drinking Water',
             gst: '',
             email: '',
@@ -1832,577 +1308,9 @@
             bank: '',
             logoData: '',
             qrData: '',
-            syncCode: '',
+            syncCode: 'priya-ro-plant-01',
             adminPin: '1234'
         };
-
-        // ==========================================
-        // DEMO CUSTOMER TRIAL MODE (BILLING LOCKED)
-        // ==========================================
-        function getSampleDemoDataset() {
-            const today = getTodayStr();
-            const curMonth = getCurrentMonthStr();
-            const d1 = `${curMonth}-02`;
-            const d2 = `${curMonth}-05`;
-            const d3 = `${curMonth}-10`;
-
-            return {
-                plantProfile: {
-                    isConfigured: true,
-                    name: 'Demo RO Mineral Water Plant',
-                    tagline: 'Trial Mode • Pure RO Drinking Water',
-                    gst: '24AABCD1234E1Z5',
-                    email: 'demo@roplant.in',
-                    contact1Name: 'Demo Owner',
-                    contact1Phone: '+91 98250 00000',
-                    contact2Name: '',
-                    contact2Phone: '',
-                    address: 'Demo Industrial Estate, Gujarat',
-                    bankName: 'State Bank of India',
-                    bankAc: '000012345678',
-                    bankIfsc: 'SBIN0000123',
-                    upi1: 'demoplant@upi',
-                    upi2: '',
-                    logoData: '',
-                    qrData: '',
-                    syncCode: 'demo-trial-mode',
-                    adminPin: '1234'
-                },
-                customers: [
-                    {
-                        id: 'demo_cust_1',
-                        name: 'Demo Customer - Shreeji Traders',
-                        contact: 'Rameshbhai',
-                        phone: '9825011111',
-                        email: 'shreeji@demo.com',
-                        gstType: 'GST',
-                        gstin: '24AABCS1234F1Z1',
-                        supplyType: 'JAR',
-                        rateJar: 25,
-                        rateLitre: 0,
-                        openingBal: 250,
-                        address: 'Main Market Road, Shop 10'
-                    },
-                    {
-                        id: 'demo_cust_2',
-                        name: 'Demo Customer - Patel Hospital',
-                        contact: 'Dr. Patel',
-                        phone: '9825022222',
-                        email: 'hospital@demo.com',
-                        gstType: 'NON_GST',
-                        gstin: '',
-                        supplyType: 'BOTH',
-                        rateJar: 20,
-                        rateLitre: 2,
-                        openingBal: 0,
-                        address: 'Station Road, Near Bus Stand'
-                    },
-                    {
-                        id: 'demo_cust_3',
-                        name: 'Demo Customer - Om Sai Office',
-                        contact: 'Kiranbhai',
-                        phone: '9825033333',
-                        email: '',
-                        gstType: 'NON_GST',
-                        gstin: '',
-                        supplyType: 'JAR',
-                        rateJar: 25,
-                        rateLitre: 0,
-                        openingBal: 0,
-                        address: '3rd Floor, Sunrise Complex'
-                    }
-                ],
-                entries: [
-                    { id: 'demo_ent_1', customerId: 'demo_cust_1', date: d1, type: 'JAR', qty: 10, rate: 25 },
-                    { id: 'demo_ent_2', customerId: 'demo_cust_1', date: d2, type: 'JAR', qty: 12, rate: 25 },
-                    { id: 'demo_ent_3', customerId: 'demo_cust_1', date: today, type: 'JAR', qty: 8, rate: 25 },
-                    { id: 'demo_ent_4', customerId: 'demo_cust_2', date: d2, type: 'JAR', qty: 15, rate: 20 },
-                    { id: 'demo_ent_5', customerId: 'demo_cust_2', date: d3, type: 'LITRE', qty: 50, rate: 2 },
-                    { id: 'demo_ent_6', customerId: 'demo_cust_3', date: today, type: 'JAR', qty: 5, rate: 25 }
-                ],
-                payments: [
-                    { id: 'demo_pay_1', customerId: 'demo_cust_1', date: d3, amount: 300, mode: 'UPI / GPay / PhonePe', note: 'Demo Advance Jama' }
-                ],
-                cashSales: [
-                    { id: 'demo_cs_1', date: today, type: 'JAR', qty: 4, rate: 20, amount: 80, note: 'Demo Walk-in Customer' }
-                ],
-                expenses: [
-                    { id: 'demo_exp_1', date: today, category: 'Vehicle Diesel / Petrol (ડીઝલ/પેટ્રોલ)', amount: 200, mode: 'Cash (રોકડ)', note: 'Demo Tempo Fuel' }
-                ]
-            };
-        }
-
-        function enterDemoMode() {
-            isDemoMode = true;
-            isAdminMode = false;
-            const demoData = getSampleDemoDataset();
-            customers = demoData.customers;
-            entries = demoData.entries;
-            payments = demoData.payments;
-            cashSales = demoData.cashSales;
-            expenses = demoData.expenses;
-            plantProfile = demoData.plantProfile;
-
-            currentUserAccount = {
-                uid: 'demo_trial_user',
-                name: 'Demo Trial User',
-                email: 'demo@roplant.in',
-                phone: '',
-                photoURL: '',
-                provider: 'Demo Mode'
-            };
-
-            closeAuthScreen();
-            closeSetupWizard();
-            updateDemoModeUI();
-            applyRoleUI();
-            switchTab('daily');
-            showToast('🎭 Demo Mode ચાલુ થયું! તમે Demo Customers ઉમેરીને એપ ચેક કરી શકો છો (Main Billing લોક છે).', 'info');
-        }
-
-        function exitDemoMode() {
-            isDemoMode = false;
-            isAdminMode = false;
-            currentUserAccount = null;
-            loadUserAccount();
-            loadLocalData();
-            updateDemoModeUI();
-            applyRoleUI();
-
-            if (!currentUserAccount) {
-                openAuthScreen();
-            } else if (!plantProfile.isConfigured || !plantProfile.name || !plantProfile.syncCode) {
-                openSetupWizard();
-            } else {
-                switchTab('daily');
-                if (typeof window.reinitCloudSync === 'function') {
-                    window.reinitCloudSync();
-                }
-            }
-            showToast('Demo Mode બંધ થયું. હવે તમારું Real Account વાપરી શકો છો.', 'success');
-        }
-
-        function toggleDemoModeFromMenu() {
-            if (isDemoMode) {
-                exitDemoMode();
-            } else {
-                enterDemoMode();
-            }
-        }
-
-        function updateDemoModeUI() {
-            const banner = document.getElementById('demo-mode-banner');
-            const menuLabel = document.getElementById('menu-demo-toggle-label');
-            const syncBadge = document.getElementById('live-sync-badge');
-
-            if (isDemoMode) {
-                if (banner) banner.classList.remove('hidden');
-                if (menuLabel) menuLabel.textContent = 'Exit Demo Mode (Real Account)';
-                if (syncBadge) {
-                    syncBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950';
-                    document.getElementById('sync-dot').className = 'w-1.5 h-1.5 rounded-full bg-slate-950';
-                    document.getElementById('sync-badge-text').textContent = 'DEMO MODE';
-                }
-            } else {
-                if (banner) banner.classList.add('hidden');
-                if (menuLabel) menuLabel.textContent = 'Try Demo Customer Mode';
-            }
-        }
-
-        function blockIfDemoBilling(actionLabel = 'Main Billing') {
-            if (!isDemoMode) return false;
-            showConfirm(
-                `🔒 ${actionLabel} Locked in Demo Mode`,
-                `Demo Customer Mode માં ${actionLabel} (માસિક બિલ અને હિસાબ) બંધ રાખવામાં આવ્યું છે જેથી ડેમો યુઝર અસલી બિલ બનાવી ન શકે. શું તમે Demo બંધ કરીને તમારું Real Account બનાવવા માંગો છો?`,
-                () => {
-                    exitDemoMode();
-                }
-            );
-            return true;
-        }
-
-        // ==========================================
-        // ACCOUNT AUTHENTICATION (GMAIL & MOBILE)
-        // ==========================================
-        function loadUserAccount() {
-            try {
-                const raw = localStorage.getItem(USER_AUTH_KEY);
-                if (raw) {
-                    currentUserAccount = JSON.parse(raw);
-                } else {
-                    currentUserAccount = null;
-                }
-            } catch (e) {
-                console.error('Auth load error:', e);
-            }
-        }
-
-        function saveUserAccount(userObj) {
-            currentUserAccount = userObj;
-            if (!isDemoMode) {
-                try {
-                    localStorage.setItem(USER_AUTH_KEY, JSON.stringify(userObj));
-                } catch (e) {
-                    console.error('Auth save error:', e);
-                }
-            }
-            updateAccountProfileUI();
-        }
-
-        function openAuthScreen() {
-            const modal = document.getElementById('auth-screen-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function closeAuthScreen() {
-            const modal = document.getElementById('auth-screen-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function openPolicyFromAuth() {
-            returnedToAuthFromPrivacy = true;
-            closeAuthScreen();
-            switchTab('privacy');
-        }
-
-        function closePrivacyOrBack() {
-            if (returnedToAuthFromPrivacy && !currentUserAccount) {
-                returnedToAuthFromPrivacy = false;
-                openAuthScreen();
-            } else {
-                switchTab('daily');
-            }
-        }
-
-        function onUserAuthenticated(userObj) {
-            isDemoMode = false;
-            updateDemoModeUI();
-            saveUserAccount(userObj);
-            closeAuthScreen();
-            showToast(`🎉 સ્વાગત છે, ${userObj.name}! Account લોગિન થઈ ગયું.`);
-
-            if (!plantProfile.isConfigured || !plantProfile.name || !plantProfile.syncCode) {
-                openSetupWizard();
-                if (userObj.name && !document.getElementById('wiz-owner-name').value) {
-                    document.getElementById('wiz-owner-name').value = userObj.name;
-                }
-                if (userObj.phone && !document.getElementById('wiz-owner-phone').value) {
-                    document.getElementById('wiz-owner-phone').value = userObj.phone.replace(/^\+91/, '');
-                }
-            }
-        }
-
-        async function loginWithGoogleAccount() {
-            if (typeof window.firebaseSignInWithGoogle === 'function') {
-                const res = await window.firebaseSignInWithGoogle();
-                if (res && res.success) {
-                    onUserAuthenticated(res.user);
-                    return;
-                }
-            }
-            const box = document.getElementById('manual-gmail-box');
-            if (box) {
-                box.classList.remove('hidden');
-                showToast('તમારું નામ અને Gmail ID નાખીને Account બનાવો.', 'info');
-            }
-        }
-
-        function completeManualGmailLogin() {
-            const name = (document.getElementById('auth-gmail-name')?.value || '').trim();
-            const email = (document.getElementById('auth-gmail-email')?.value || '').trim().toLowerCase();
-            if (!name || !email || !email.includes('@')) {
-                showToast('કૃપા કરીને સાચું નામ અને Gmail ID નાખો!', 'error');
-                return;
-            }
-            onUserAuthenticated({
-                uid: 'gmail_' + Date.now(),
-                name,
-                email,
-                phone: '',
-                photoURL: '',
-                provider: 'Gmail Account'
-            });
-        }
-
-        async function sendMobileOtp() {
-            const name = (document.getElementById('auth-mobile-name')?.value || '').trim();
-            const phoneDigits = (document.getElementById('auth-mobile-number')?.value || '').replace(/\D/g, '');
-
-            if (!name) {
-                showToast('કૃપા કરીને તમારું નામ નાખો!', 'error');
-                return;
-            }
-            if (phoneDigits.length !== 10) {
-                showToast('કૃપા કરીને 10 અંકનો સાચો મોબાઈલ નંબર નાખો!', 'error');
-                return;
-            }
-
-            const fullPhone = `+91${phoneDigits}`;
-            const otpBox = document.getElementById('auth-otp-box');
-            const hintEl = document.getElementById('demo-otp-hint');
-            const sendBtn = document.getElementById('send-otp-btn');
-
-            if (typeof window.firebaseSendPhoneOtp === 'function') {
-                const sentReal = await window.firebaseSendPhoneOtp(fullPhone);
-                if (sentReal) {
-                    if (otpBox) otpBox.classList.remove('hidden');
-                    if (hintEl) hintEl.textContent = 'SMS Sent';
-                    if (sendBtn) sendBtn.textContent = '🔄 Resend OTP';
-                    showToast(`📲 ${fullPhone} પર OTP મોકલવામાં આવ્યો છે!`);
-                    return;
-                }
-            }
-
-            generatedDemoOtp = String(Math.floor(100000 + Math.random() * 900000));
-            if (otpBox) otpBox.classList.remove('hidden');
-            if (hintEl) hintEl.textContent = `OTP: ${generatedDemoOtp}`;
-            if (sendBtn) sendBtn.textContent = '🔄 Resend OTP';
-            document.getElementById('auth-otp-input').value = generatedDemoOtp;
-            showToast(`📲 OTP જનરેટ થઈ ગયો છે (${generatedDemoOtp}) — Verify દબાવો!`, 'info');
-        }
-
-        async function verifyMobileOtpAndLogin() {
-            const name = (document.getElementById('auth-mobile-name')?.value || '').trim() || 'RO Plant User';
-            const phoneDigits = (document.getElementById('auth-mobile-number')?.value || '').replace(/\D/g, '');
-            const enteredOtp = (document.getElementById('auth-otp-input')?.value || '').trim();
-
-            if (enteredOtp.length !== 6) {
-                showToast('કૃપા કરીને 6 અંકનો OTP નાખો!', 'error');
-                return;
-            }
-
-            if (typeof window.firebaseConfirmPhoneOtp === 'function' && window.hasRealPhoneConfirmation) {
-                const res = await window.firebaseConfirmPhoneOtp(enteredOtp, name);
-                if (res && res.success) {
-                    onUserAuthenticated(res.user);
-                    return;
-                } else {
-                    showToast('❌ ખોટો OTP! ફરી તપાસો.', 'error');
-                    return;
-                }
-            }
-
-            if (enteredOtp === generatedDemoOtp) {
-                onUserAuthenticated({
-                    uid: 'mob_' + phoneDigits,
-                    name,
-                    email: '',
-                    phone: `+91 ${phoneDigits}`,
-                    photoURL: '',
-                    provider: 'Mobile Number'
-                });
-            } else {
-                showToast('❌ ખોટો OTP! ફરી તપાસો.', 'error');
-            }
-        }
-
-        function updateAccountProfileUI() {
-            if (!currentUserAccount) return;
-            const u = currentUserAccount;
-
-            const hName = document.getElementById('header-user-name');
-            const mName = document.getElementById('menu-account-name');
-            const mSub = document.getElementById('menu-account-sub');
-            if (hName) hName.textContent = u.name || 'Account';
-            if (mName) mName.textContent = u.name || 'User Account';
-            if (mSub) mSub.textContent = u.email || u.phone || u.provider || 'Active Account';
-
-            const pName = document.getElementById('prof-display-name');
-            const pContact = document.getElementById('prof-contact-info');
-            const pUid = document.getElementById('prof-uid-text');
-            const pBadge = document.getElementById('prof-auth-badge');
-            const pAvatarImg = document.getElementById('prof-avatar-img');
-            const pAvatarInit = document.getElementById('prof-avatar-initial');
-
-            if (pName) pName.textContent = u.name || 'User Account';
-            if (pContact) pContact.textContent = [u.email, u.phone].filter(Boolean).join('  •  ') || u.provider;
-            if (pUid) pUid.textContent = `Account ID: ${u.uid}`;
-            if (pBadge) pBadge.textContent = u.provider || 'Verified';
-
-            if (u.photoURL && pAvatarImg && pAvatarInit) {
-                pAvatarImg.src = u.photoURL;
-                pAvatarImg.classList.remove('hidden');
-                pAvatarInit.classList.add('hidden');
-            } else if (pAvatarImg && pAvatarInit) {
-                pAvatarImg.classList.add('hidden');
-                pAvatarInit.classList.remove('hidden');
-                pAvatarInit.textContent = (u.name || 'U').charAt(0).toUpperCase();
-            }
-
-            const eName = document.getElementById('prof-edit-name');
-            const eMethod = document.getElementById('prof-edit-method');
-            const eEmail = document.getElementById('prof-edit-email');
-            const ePhone = document.getElementById('prof-edit-phone');
-            const ePlant = document.getElementById('prof-connected-plant');
-
-            if (eName) eName.value = u.name || '';
-            if (eMethod) eMethod.value = u.provider || 'Account';
-            if (eEmail) eEmail.value = u.email || '';
-            if (ePhone) ePhone.value = u.phone || '';
-            if (ePlant) ePlant.textContent = plantProfile.name
-                ? `${plantProfile.name} (Sync ID: ${plantProfile.syncCode})`
-                : 'No RO Plant linked yet';
-        }
-
-        function saveUserProfileChanges(e) {
-            e.preventDefault();
-            if (!currentUserAccount) return;
-            currentUserAccount.name = (document.getElementById('prof-edit-name')?.value || '').trim() || currentUserAccount.name;
-            currentUserAccount.email = (document.getElementById('prof-edit-email')?.value || '').trim();
-            currentUserAccount.phone = (document.getElementById('prof-edit-phone')?.value || '').trim();
-            saveUserAccount(currentUserAccount);
-            showToast('✅ તમારી Account Profile અપડેટ થઈ ગઈ!');
-        }
-
-        function logoutUserAccount() {
-            if (isDemoMode) {
-                exitDemoMode();
-                return;
-            }
-            showConfirm('Logout Account?', 'શું તમે આ Account માંથી Logout કરવા માંગો છો? (તમારો RO Plant ડેટા સુરક્ષિત રહેશે)', () => {
-                localStorage.removeItem(USER_AUTH_KEY);
-                currentUserAccount = null;
-                if (typeof window.firebaseSignOutUser === 'function') {
-                    window.firebaseSignOutUser();
-                }
-                openAuthScreen();
-                showToast('Logged out successfully.', 'info');
-            });
-        }
-
-        // ==========================================
-        // PLANT SETUP WIZARD & MULTI-TENANT HELPERS
-        // ==========================================
-        function sanitizeFilePrefix(name) {
-            const clean = (name || 'RO_Plant').trim().replace(/[^a-zA-Z0-9\u0A80-\u0AFF]+/g, '_').replace(/^_+|_+$/g, '');
-            return clean || 'RO_Plant';
-        }
-
-        function sanitizeRoomCode(raw) {
-            return (raw || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-        }
-
-        function generateUniquePlantId() {
-            const nameVal = (document.getElementById('wiz-plant-name')?.value || 'plant').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 14) || 'plant';
-            const rand = Math.floor(1000 + Math.random() * 9000);
-            const codeEl = document.getElementById('wiz-sync-code');
-            if (codeEl) codeEl.value = `${nameVal}-${rand}`;
-        }
-
-        function openSetupWizard() {
-            const modal = document.getElementById('setup-wizard-modal');
-            if (!modal) return;
-            document.getElementById('wiz-plant-name').value = isDemoMode ? '' : (plantProfile.name || '');
-            document.getElementById('wiz-owner-name').value = isDemoMode ? '' : (plantProfile.contact1Name || (currentUserAccount?.name || ''));
-            document.getElementById('wiz-owner-phone').value = isDemoMode ? '' : (plantProfile.contact1Phone || (currentUserAccount?.phone || ''));
-            document.getElementById('wiz-tagline').value = plantProfile.tagline || 'Pure & Hygienic RO Drinking Water';
-            document.getElementById('wiz-gst').value = isDemoMode ? '' : (plantProfile.gst || '');
-            document.getElementById('wiz-address').value = isDemoMode ? '' : (plantProfile.address || '');
-            document.getElementById('wiz-sync-code').value = isDemoMode ? '' : (plantProfile.syncCode || '');
-            document.getElementById('wiz-admin-pin').value = plantProfile.adminPin || '1234';
-            if (!document.getElementById('wiz-sync-code').value) {
-                generateUniquePlantId();
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSetupWizard() {
-            const modal = document.getElementById('setup-wizard-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function completeFirstTimeSetup(e) {
-            e.preventDefault();
-            const pName = (document.getElementById('wiz-plant-name')?.value || '').trim();
-            const oName = (document.getElementById('wiz-owner-name')?.value || '').trim();
-            const oPhone = (document.getElementById('wiz-owner-phone')?.value || '').trim();
-            const tagline = (document.getElementById('wiz-tagline')?.value || '').trim();
-            const gst = (document.getElementById('wiz-gst')?.value || '').trim().toUpperCase();
-            const address = (document.getElementById('wiz-address')?.value || '').trim();
-            const rawCode = (document.getElementById('wiz-sync-code')?.value || '').trim();
-            const cleanCode = sanitizeRoomCode(rawCode);
-            const pin = (document.getElementById('wiz-admin-pin')?.value || '1234').trim();
-
-            if (!pName || !cleanCode) {
-                showToast('કૃપા કરીને Plant Name અને Cloud Sync ID નાખો!', 'error');
-                return;
-            }
-            if (pin.length < 4) {
-                showToast('Admin PIN ઓછામાં ઓછો 4 અંકનો રાખો!', 'error');
-                return;
-            }
-
-            if (isDemoMode) {
-                isDemoMode = false;
-                customers = [];
-                entries = [];
-                payments = [];
-                cashSales = [];
-                expenses = [];
-                updateDemoModeUI();
-            }
-
-            plantProfile.isConfigured = true;
-            plantProfile.name = pName;
-            plantProfile.contact1Name = oName;
-            plantProfile.contact1Phone = oPhone;
-            plantProfile.tagline = tagline || 'Pure & Hygienic RO Drinking Water';
-            plantProfile.gst = gst;
-            plantProfile.address = address;
-            plantProfile.syncCode = cleanCode;
-            plantProfile.adminPin = pin;
-
-            isAdminMode = true;
-            persistData();
-            closeSetupWizard();
-            applyRoleUI();
-            if (typeof window.startFirebaseRoomListener === 'function') {
-                window.startFirebaseRoomListener(cleanCode);
-            }
-            showToast(`🎉 ${pName} નું સોફ્ટવેર તૈયાર થઈ ગયું છે!`);
-        }
-
-        function restoreBackupFromWizard(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    isDemoMode = false;
-                    updateDemoModeUI();
-                    if (Array.isArray(parsed.customers)) customers = parsed.customers;
-                    if (Array.isArray(parsed.entries)) entries = parsed.entries;
-                    if (Array.isArray(parsed.payments)) payments = parsed.payments;
-                    if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
-                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
-                    if (parsed.plantProfile) {
-                        plantProfile = { ...plantProfile, ...parsed.plantProfile, isConfigured: true };
-                    }
-                    persistData();
-                    closeSetupWizard();
-                    window.refreshAllViews();
-                    if (typeof window.startFirebaseRoomListener === 'function' && plantProfile.syncCode) {
-                        window.startFirebaseRoomListener(plantProfile.syncCode);
-                    }
-                    showToast('✅ Backup Restore થઈ ગયું અને પ્લાન્ટ સેટ થઈ ગયો!');
-                } catch (err) {
-                    showToast('❌ ખોટી Backup ફાઈલ છે!', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
 
         function getFormattedPlantContacts() {
             const parts = [];
@@ -2461,10 +1369,6 @@
         });
 
         function handleRoleToggle() {
-            if (isDemoMode) {
-                blockIfDemoBilling('Owner Admin Mode');
-                return;
-            }
             if (isAdminMode) {
                 isAdminMode = false;
                 applyRoleUI();
@@ -2509,12 +1413,7 @@
             const roleLabel = document.getElementById('role-label');
             const adminEls = document.querySelectorAll('.admin-only-el');
 
-            if (isDemoMode) {
-                if (roleBtn) roleBtn.className = 'flex items-center gap-1.5 bg-amber-300 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition';
-                if (roleIcon) roleIcon.textContent = '🎭';
-                if (roleLabel) roleLabel.textContent = 'Demo Trial';
-                adminEls.forEach(el => el.classList.add('hidden'));
-            } else if (isAdminMode) {
+            if (isAdminMode) {
                 if (roleBtn) roleBtn.className = 'flex items-center gap-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-2.5 py-2 rounded-xl font-extrabold text-xs shadow transition';
                 if (roleIcon) roleIcon.textContent = '👑';
                 if (roleLabel) roleLabel.textContent = 'Admin (Lock)';
@@ -2525,7 +1424,7 @@
                 if (roleLabel) roleLabel.textContent = 'Delivery Mode';
                 adminEls.forEach(el => el.classList.add('hidden'));
 
-                const activeView = ['daily', 'history', 'billhistory', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings', 'profile', 'about', 'privacy'].find(t => {
+                const activeView = ['daily', 'history', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings'].find(t => {
                     const sec = document.getElementById(`view-${t}`);
                     return sec && !sec.classList.contains('hidden');
                 });
@@ -2536,7 +1435,7 @@
             ['entry-date', 'pay-date', 'full-cash-date', 'exp-date'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
-                    if (!isAdminMode && !isDemoMode) {
+                    if (!isAdminMode) {
                         el.value = getTodayStr();
                         el.disabled = true;
                     } else {
@@ -2559,15 +1458,6 @@
                     if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
                     if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                     if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile };
-                } else {
-                    customers = [];
-                    entries = [];
-                    payments = [];
-                    cashSales = [];
-                    expenses = [];
-                    plantProfile.isConfigured = false;
-                    plantProfile.name = '';
-                    plantProfile.syncCode = '';
                 }
             } catch (e) {
                 console.error('Local load error:', e);
@@ -2575,7 +1465,6 @@
         }
 
         window.saveLocalOnly = function() {
-            if (isDemoMode) return; // Never overwrite real plant data with demo session
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     customers,
@@ -2591,7 +1480,6 @@
         };
 
         function persistData() {
-            if (isDemoMode) return; // Demo mode is strictly sandboxed in memory
             window.saveLocalOnly();
             if (typeof window.pushToCloudSync === 'function') {
                 window.pushToCloudSync({
@@ -2672,12 +1560,6 @@
         }
 
         function switchTab(tabName) {
-            // Block Main Billing & Owner Hisab in Demo Customer Mode
-            if (isDemoMode && (tabName === 'billing' || tabName === 'billhistory' || tabName === 'hisab' || tabName === 'settings')) {
-                blockIfDemoBilling('Main Billing & Hisab');
-                return;
-            }
-
             if ((tabName === 'settings' || tabName === 'hisab') && !isAdminMode) {
                 showToast('આ વિભાગ ખોલવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
@@ -2686,24 +1568,20 @@
 
             const tabLabels = {
                 daily: '📝 Daily Entry (રોજની એન્ટ્રી)',
-                history: '📜 All Supply History (બધી એન્ટ્રી)',
-                billhistory: '🗂️ All Monthly Bills & PDF (બધા બિલ)',
-                billing: '🧾 Generate Monthly Bill (GST / Non-GST)',
+                history: '📜 All History & Report (બધી એન્ટ્રી)',
                 cashsale: '💵 Plant Cash Sale (રોકડ વેચાણ)',
                 customerlist: '📋 All Customers List (ગ્રાહક યાદી)',
                 customers: '➕ Add / Edit Customer (નવો ગ્રાહક)',
+                billing: '🧾 Monthly Bill (GST / Non-GST)',
                 payments: '💰 Payment Jama (પેમેન્ટ જમા)',
                 expenses: '🛠️ Plant Kharcho / Maintenance',
                 hisab: '📊 Owner Hisab & Profit (હિસાબ)',
-                settings: '⚙️ Plant Profile, Logo, PIN & Sync',
-                profile: '👤 My Account Profile (એકાઉન્ટ)',
-                about: 'ℹ️ About App & Developer',
-                privacy: '🛡️ Privacy Policy & Terms'
+                settings: '⚙️ Plant Profile, Logo, PIN & Sync'
             };
             const subEl = document.getElementById('current-view-subtitle');
             if (subEl && tabLabels[tabName]) subEl.textContent = tabLabels[tabName];
 
-            const tabs = ['daily', 'history', 'billhistory', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings', 'profile', 'about', 'privacy'];
+            const tabs = ['daily', 'history', 'cashsale', 'customerlist', 'customers', 'billing', 'payments', 'expenses', 'hisab', 'settings'];
             tabs.forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const btnEl = document.getElementById(`tab-${t}`);
@@ -2728,9 +1606,6 @@
             } else if (tabName === 'history') {
                 populateCustomerSelects();
                 renderAllHistoryTable();
-            } else if (tabName === 'billhistory') {
-                populateBillHistoryFilters();
-                renderAllMonthlyBillsHistory();
             } else if (tabName === 'cashsale') {
                 renderCashSalesTable();
             } else if (tabName === 'customerlist') {
@@ -2747,8 +1622,6 @@
                 renderOwnerHisab();
             } else if (tabName === 'settings') {
                 loadSettingsForm();
-            } else if (tabName === 'profile') {
-                updateAccountProfileUI();
             }
         }
 
@@ -2823,7 +1696,7 @@
 
         function saveQuickCashSale(e) {
             e.preventDefault();
-            const date = (isAdminMode || isDemoMode)
+            const date = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
                 : getTodayStr();
             const type = document.getElementById('quick-cash-type')?.value || 'JAR';
@@ -2843,7 +1716,7 @@
                 qty,
                 rate,
                 amount,
-                note: isDemoMode ? 'Demo Counter Cash Sale' : 'Plant Counter Cash Sale'
+                note: 'Plant Counter Cash Sale'
             });
 
             persistData();
@@ -2868,7 +1741,7 @@
 
         function saveFullCashSale(e) {
             e.preventDefault();
-            const date = (isAdminMode || isDemoMode)
+            const date = isAdminMode
                 ? (document.getElementById('full-cash-date')?.value || getTodayStr())
                 : getTodayStr();
             const type = document.getElementById('full-cash-type')?.value || 'JAR';
@@ -2901,7 +1774,7 @@
         }
 
         function deleteCashSale(id) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('રોકડ વેચાણ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -2946,7 +1819,7 @@
                         <td class="py-3 px-4 text-slate-500 text-xs">${cs.note || '-'}</td>
                         <td class="py-3 px-4 font-extrabold text-emerald-700">₹${(parseFloat(cs.amount) || 0).toFixed(2)}</td>
                         <td class="py-3 px-4 text-right">
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="deleteCashSale('${cs.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
                                 : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
                             }
@@ -2983,13 +1856,13 @@
         function saveCustomer(e) {
             e.preventDefault();
             const id = document.getElementById('cust-id').value;
-            if (id && !isAdminMode && !isDemoMode) {
+            if (id && !isAdminMode) {
                 showToast('જૂના ગ્રાહકની માહિતી Edit કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
             }
 
-            let name = document.getElementById('cust-name').value.trim();
+            const name = document.getElementById('cust-name').value.trim();
             const contact = document.getElementById('cust-contact').value.trim();
             const phone = document.getElementById('cust-phone').value.trim();
             const email = document.getElementById('cust-email').value.trim();
@@ -3006,10 +1879,6 @@
                 return;
             }
 
-            if (isDemoMode && !name.toLowerCase().includes('demo')) {
-                name = `Demo - ${name}`;
-            }
-
             if (id) {
                 const idx = customers.findIndex(c => c.id === id);
                 if (idx !== -1) {
@@ -3018,7 +1887,7 @@
                 }
             } else {
                 customers.push({
-                    id: (isDemoMode ? 'demo_cust_' : 'cust_') + Date.now(),
+                    id: 'cust_' + Date.now(),
                     name,
                     contact,
                     phone,
@@ -3031,7 +1900,7 @@
                     openingBal,
                     address
                 });
-                showToast(isDemoMode ? '🎭 Demo Customer ઉમેરાઈ ગયો!' : 'નવો ગ્રાહક ઉમેરાઈ ગયો!');
+                showToast('નવો ગ્રાહક ઉમેરાઈ ગયો!');
             }
 
             persistData();
@@ -3040,7 +1909,7 @@
         }
 
         function editCustomer(id) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('ગ્રાહકની વિગત Edit કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -3071,7 +1940,7 @@
         }
 
         function deleteCustomer(id) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('ગ્રાહક Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -3092,9 +1961,7 @@
             document.getElementById('cust-opening-bal').value = '0';
             toggleGstInput();
             updateRateVisibility();
-            document.getElementById('customer-form-title').textContent = isDemoMode
-                ? 'Add Demo Customer (ટ્રાયલ ગ્રાહક ઉમેરો)'
-                : 'Add New Customer / Company (નવો ગ્રાહક ઉમેરો)';
+            document.getElementById('customer-form-title').textContent = 'Add New Customer / Company (નવો ગ્રાહક ઉમેરો)';
             document.getElementById('save-customer-btn').textContent = '💾 Save Customer (સેવ કરો)';
         }
 
@@ -3145,12 +2012,11 @@
                 .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
                 .join('\n');
 
-            const prefix = sanitizeFilePrefix(plantProfile.name);
             const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${prefix}_Customer_Form.csv`;
+            a.download = `Priya_Mineral_Water_Customer_Form.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('📥 Customer Excel Form (.CSV) ડાઉનલોડ થઈ ગયું!');
@@ -3289,7 +2155,7 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-right space-x-2">
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="editCustomer('${c.id}')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-semibold transition">✏️ Edit</button>
                                    <button onclick="deleteCustomer('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Delete</button>`
                                 : `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-semibold">👁️ View Only</span>`
@@ -3303,7 +2169,7 @@
         function renderDailyEntryBoard() {
             const grid = document.getElementById('daily-entry-grid');
             const banner = document.getElementById('no-customers-banner');
-            const dateStr = (isAdminMode || isDemoMode)
+            const dateStr = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
                 : getTodayStr();
             const search = (document.getElementById('daily-search-input')?.value || '').toLowerCase();
@@ -3387,7 +2253,7 @@
             const cust = customers.find(c => c.id === customerId);
             if (!cust) return;
 
-            const dateStr = (isAdminMode || isDemoMode)
+            const dateStr = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
                 : getTodayStr();
             const inputId = type === 'JAR' ? `input-jar-${customerId}` : `input-litre-${customerId}`;
@@ -3417,7 +2283,7 @@
         }
 
         function deleteEntry(entryId) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('એન્ટ્રી Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -3441,13 +2307,13 @@
                     custSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
                 });
                 custSelect.value = ent.customerId;
-                custSelect.disabled = !(isAdminMode || isDemoMode);
+                custSelect.disabled = !isAdminMode;
             }
 
             const dateEl = document.getElementById('edit-ent-date');
             if (dateEl) {
                 dateEl.value = ent.date;
-                dateEl.disabled = !(isAdminMode || isDemoMode);
+                dateEl.disabled = !isAdminMode;
             }
 
             document.getElementById('edit-ent-id').value = ent.id;
@@ -3503,10 +2369,10 @@
                 return;
             }
 
-            const newCustomerId = (isAdminMode || isDemoMode)
+            const newCustomerId = isAdminMode
                 ? (document.getElementById('edit-ent-customer')?.value || entries[idx].customerId)
                 : entries[idx].customerId;
-            const newDate = (isAdminMode || isDemoMode)
+            const newDate = isAdminMode
                 ? (document.getElementById('edit-ent-date')?.value || entries[idx].date)
                 : entries[idx].date;
 
@@ -3528,7 +2394,7 @@
         function renderTodayEntriesTable() {
             const tbody = document.getElementById('today-entries-table-body');
             const badge = document.getElementById('log-date-badge');
-            const dateStr = (isAdminMode || isDemoMode)
+            const dateStr = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
                 : getTodayStr();
             if (badge) badge.textContent = formatDisplayDate(dateStr);
@@ -3558,7 +2424,7 @@
                         <td class="py-3 px-4 text-right space-x-2">
                             <button onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">✏️ Edit</button>
                             <button onclick="sendDailyWhatsApp('${e.customerId}')" class="text-xs font-semibold text-emerald-700 hover:underline">WhatsApp</button>
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="deleteEntry('${e.id}')" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>`
                                 : ''
                             }
@@ -3568,9 +2434,6 @@
             });
         }
 
-        // ==========================================
-        // ALL SUPPLY HISTORY & REPORT DOWNLOAD
-        // ==========================================
         let currentHistoryPreset = 'ALL';
 
         function getOffsetDateStr(daysAgo) {
@@ -3699,7 +2562,7 @@
                         <td class="py-3 px-4 font-extrabold text-emerald-700">₹${totalWithGst.toFixed(2)}</td>
                         <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
                             <button onclick="openEditEntryModal('${e.id}')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">✏️ Edit</button>
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="deleteEntry('${e.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Delete</button>`
                                 : ''
                             }
@@ -3718,7 +2581,6 @@
 
             const fromDate = document.getElementById('hist-from-date')?.value || 'Start';
             const toDate = document.getElementById('hist-to-date')?.value || getTodayStr();
-            const prefix = sanitizeFilePrefix(plantProfile.name);
 
             const headers = ['Date', 'Customer Name', 'Mobile', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
             const rows = list.map(e => {
@@ -3749,182 +2611,17 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${prefix}_History_${fromDate}_to_${toDate}.csv`;
+            a.download = `Priya_Mineral_Water_History_${fromDate}_to_${toDate}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast(`📥 ${list.length} એન્ટ્રીનો રિપોર્ટ ડાઉનલોડ થઈ ગયો!`);
-        }
-
-        // ==========================================
-        // ALL MONTHLY BILLS HISTORY & PDF VIEWER
-        // ==========================================
-        function populateBillHistoryFilters() {
-            const monthSel = document.getElementById('bh-month-filter');
-            const custSel = document.getElementById('bh-customer-filter');
-            const prevMonth = monthSel ? monthSel.value : 'ALL';
-            const prevCust = custSel ? custSel.value : '';
-
-            // Collect all distinct YYYY-MM months from entries, payments, plus current month
-            const monthSet = new Set([getCurrentMonthStr()]);
-            entries.forEach(e => { if (e.date && e.date.length >= 7) monthSet.add(e.date.slice(0, 7)); });
-            payments.forEach(p => { if (p.date && p.date.length >= 7) monthSet.add(p.date.slice(0, 7)); });
-
-            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-            if (monthSel) {
-                monthSel.innerHTML = `<option value="ALL">All Months (બધા મહિના - ${sortedMonths.length})</option>`;
-                sortedMonths.forEach(m => {
-                    monthSel.innerHTML += `<option value="${m}">${formatMonthName(m)} (${m})</option>`;
-                });
-                monthSel.value = sortedMonths.includes(prevMonth) || prevMonth === 'ALL' ? prevMonth : 'ALL';
-            }
-
-            if (custSel) {
-                custSel.innerHTML = `<option value="">All Customers (બધા ગ્રાહકો)</option>`;
-                customers.forEach(c => {
-                    custSel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
-                });
-                custSel.value = prevCust;
-            }
-        }
-
-        function computeMonthlyBillRecords() {
-            const monthSet = new Set([getCurrentMonthStr()]);
-            entries.forEach(e => { if (e.date && e.date.length >= 7) monthSet.add(e.date.slice(0, 7)); });
-            payments.forEach(p => { if (p.date && p.date.length >= 7) monthSet.add(p.date.slice(0, 7)); });
-
-            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-            const records = [];
-            const invPrefix = sanitizeFilePrefix(plantProfile.name || 'RO').slice(0, 4).toUpperCase();
-
-            sortedMonths.forEach(monthStr => {
-                const [y, m] = monthStr.split('-').map(Number);
-                const prevDate = new Date(y, m - 2, 1);
-                const prevMonthStr = `${prevMonthYear(y, m)}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-
-                customers.forEach(cust => {
-                    const mEntries = entries.filter(e => e.customerId === cust.id && e.date.startsWith(monthStr));
-                    const mPayments = payments.filter(p => p.customerId === cust.id && p.date.startsWith(monthStr));
-
-                    // Include if customer has activity in this month OR non-zero balance in current month
-                    const prevLedger = getCustomerLedger(cust.id, prevMonthStr);
-                    const prevPending = prevLedger.netBalance;
-
-                    if (mEntries.length === 0 && mPayments.length === 0 && Math.abs(prevPending) < 0.01) {
-                        return;
-                    }
-
-                    let jarQty = 0, jarAmt = 0, litQty = 0, litAmt = 0;
-                    mEntries.forEach(e => {
-                        const q = parseFloat(e.qty) || 0;
-                        const r = parseFloat(e.rate) || 0;
-                        if (e.type === 'JAR') { jarQty += q; jarAmt += q * r; }
-                        else { litQty += q; litAmt += q * r; }
-                    });
-
-                    const isGst = cust.gstType === 'GST';
-                    const subtotal = jarAmt + litAmt;
-                    const gstAmt = isGst ? subtotal * 0.18 : 0;
-                    const currentTotal = subtotal + gstAmt;
-                    const monthPaid = mPayments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
-                    const netPayable = prevPending + currentTotal - monthPaid;
-                    const invNum = `${invPrefix}-${monthStr.replace('-', '')}-${cust.id.slice(-4).toUpperCase()}`;
-
-                    records.push({
-                        monthStr,
-                        monthLabel: formatMonthName(monthStr),
-                        invNum,
-                        cust,
-                        isGst,
-                        jarQty,
-                        litQty,
-                        currentTotal,
-                        monthPaid,
-                        netPayable
-                    });
-                });
-            });
-
-            return records;
-        }
-
-        function renderAllMonthlyBillsHistory() {
-            const tbody = document.getElementById('all-bill-history-body');
-            if (!tbody) return;
-
-            const filterMonth = document.getElementById('bh-month-filter')?.value || 'ALL';
-            const filterCust = document.getElementById('bh-customer-filter')?.value || '';
-            const search = (document.getElementById('bh-search-input')?.value || '').toLowerCase();
-
-            const allRecords = computeMonthlyBillRecords();
-            const filtered = allRecords.filter(r => {
-                if (filterMonth !== 'ALL' && r.monthStr !== filterMonth) return false;
-                if (filterCust && r.cust.id !== filterCust) return false;
-                if (search && !r.cust.name.toLowerCase().includes(search) && !r.monthLabel.toLowerCase().includes(search) && !r.invNum.toLowerCase().includes(search)) return false;
-                return true;
-            });
-
-            const totalBilled = filtered.reduce((s, r) => s + r.currentTotal, 0);
-            const totalPaid = filtered.reduce((s, r) => s + r.monthPaid, 0);
-            const totalPayable = filtered.reduce((s, r) => s + r.netPayable, 0);
-
-            document.getElementById('bh-stat-count').textContent = filtered.length;
-            document.getElementById('bh-stat-billed').textContent = `₹${totalBilled.toFixed(2)}`;
-            document.getElementById('bh-stat-paid').textContent = `₹${totalPaid.toFixed(2)}`;
-            document.getElementById('bh-stat-payable').textContent = `₹${totalPayable.toFixed(2)}`;
-
-            tbody.innerHTML = '';
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">પસંદ કરેલ મહિના કે ગ્રાહક માટે કોઈ માસિક બિલ મળ્યું નથી.</td></tr>`;
-                return;
-            }
-
-            filtered.forEach(r => {
-                const supplyParts = [];
-                if (r.jarQty > 0) supplyParts.push(`${r.jarQty} Jars`);
-                if (r.litQty > 0) supplyParts.push(`${r.litQty} L`);
-                const supplyStr = supplyParts.length > 0 ? supplyParts.join(' + ') : 'Opening / Jama Only';
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-indigo-50/40 transition">
-                        <td class="py-3.5 px-4 font-bold text-sky-900 whitespace-nowrap">${r.monthLabel}</td>
-                        <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-600">${r.invNum}</td>
-                        <td class="py-3.5 px-4">
-                            <p class="font-bold text-slate-900">${r.cust.name}</p>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.isGst ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600'}">
-                                ${r.isGst ? 'GST 18%' : 'Non-GST'}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${supplyStr}</td>
-                        <td class="py-3.5 px-4 text-right font-bold text-slate-800">₹${r.currentTotal.toFixed(2)}</td>
-                        <td class="py-3.5 px-4 text-right font-extrabold ${r.netPayable > 0 ? 'text-amber-700' : 'text-emerald-700'}">₹${r.netPayable.toFixed(2)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                            <button onclick="openBillPdfFromHistory('${r.cust.id}', '${r.monthStr}')" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm transition">
-                                📄 View & Download PDF
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            });
-        }
-
-        function openBillPdfFromHistory(custId, monthStr) {
-            if (blockIfDemoBilling('Monthly Bill PDF')) return;
-            switchTab('billing');
-            const custSel = document.getElementById('bill-customer-select');
-            const monthSel = document.getElementById('bill-month-select');
-            if (custSel) custSel.value = custId;
-            if (monthSel) monthSel.value = monthStr;
-            document.getElementById('bill-format-override').value = 'AUTO';
-            generateMonthlyBill();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`📄 ${formatMonthName(monthStr)} નું બિલ ખૂલી ગયું — ઉપર 'Download PDF / Print' દબાવો!`);
         }
 
         function sendDailyWhatsApp(customerId) {
             const cust = customers.find(c => c.id === customerId);
             if (!cust) return;
 
-            const dateStr = (isAdminMode || isDemoMode)
+            const dateStr = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
                 : getTodayStr();
             const dayEntries = entries.filter(e => e.customerId === customerId && e.date === dateStr);
@@ -3950,8 +2647,7 @@
             }
 
             const ledger = getCustomerLedger(customerId);
-            const pName = plantProfile.name || 'RO Mineral Water';
-            const msg = `*💧 ${pName}*\n` +
+            const msg = `*💧 ${plantProfile.name || 'Priya Mineral Water'}*\n` +
                         `📅 Date: *${formatDisplayDate(dateStr)}*\n` +
                         `🏢 Customer: *${cust.name}*\n\n` +
                         `*Today's Water Delivery:*\n` +
@@ -4007,7 +2703,6 @@
         let currentBillSummary = null;
 
         function generateMonthlyBill() {
-            if (isDemoMode) return;
             const custId = document.getElementById('bill-customer-select')?.value;
             const monthStr = document.getElementById('bill-month-select')?.value;
             const overrideFmt = document.getElementById('bill-format-override')?.value || 'AUTO';
@@ -4029,7 +2724,6 @@
             if (!cust) return;
 
             const isGst = overrideFmt === 'AUTO' ? (cust.gstType === 'GST') : (overrideFmt === 'GST');
-            const pName = plantProfile.name || 'RO Mineral Water';
 
             const logoEl = document.getElementById('inv-plant-logo');
             if (plantProfile.logoData) {
@@ -4048,14 +2742,13 @@
             }
 
             document.getElementById('inv-badge-type').textContent = isGst ? 'TAX INVOICE (GST BILL)' : 'RETAIL BILL / INVOICE';
-            document.getElementById('inv-plant-name').textContent = pName.toUpperCase();
+            document.getElementById('inv-plant-name').textContent = (plantProfile.name || 'PRIYA MINERAL WATER').toUpperCase();
             document.getElementById('inv-plant-tagline').textContent = plantProfile.tagline || 'Pure & Hygienic RO Drinking Water';
             document.getElementById('inv-plant-address').textContent = plantProfile.address || '';
             document.getElementById('inv-plant-contact').textContent = getFormattedPlantContacts();
             document.getElementById('inv-plant-gst').textContent = isGst && plantProfile.gst ? `GSTIN: ${plantProfile.gst}` : '';
 
-            const invPrefix = sanitizeFilePrefix(pName).slice(0, 4).toUpperCase();
-            const invNum = `${invPrefix}-${monthStr.replace('-', '')}-${cust.id.slice(-4).toUpperCase()}`;
+            const invNum = `PMW-${monthStr.replace('-', '')}-${cust.id.slice(-4).toUpperCase()}`;
             document.getElementById('inv-number').textContent = invNum;
             document.getElementById('inv-date').textContent = formatDisplayDate(billDateStr);
             document.getElementById('inv-month').textContent = formatMonthName(monthStr);
@@ -4170,7 +2863,6 @@
             document.getElementById('inv-net-payable').textContent = `₹${netPayable.toFixed(2)}`;
             const formattedBankText = getFormattedBankAndUpi();
             document.getElementById('inv-bank-details').textContent = formattedBankText || 'Please contact us for UPI / Bank details.';
-            document.getElementById('inv-thank-you-text').textContent = `Thank you for choosing ${pName}!`;
 
             currentBillSummary = {
                 cust,
@@ -4201,7 +2893,6 @@
         }
 
         function buildMonthlyBillText(b) {
-            const pName = plantProfile.name || 'RO Mineral Water';
             let itemLines = [];
             if (b.jarQty > 0) itemLines.push(`• 20L Water Jars: *${b.jarQty}* = ₹${b.jarAmt.toFixed(2)}`);
             if (b.litQty > 0) itemLines.push(`• RO Water (Litres): *${b.litQty} L* = ₹${b.litAmt.toFixed(2)}`);
@@ -4214,7 +2905,7 @@
             }
 
             return `*🧾 ${b.isGst ? 'GST TAX INVOICE' : 'MONTHLY WATER BILL'}*\n` +
-                   `*${pName}*\n` +
+                   `*${plantProfile.name || 'Priya Mineral Water'}*\n` +
                    `${b.isGst && plantProfile.gst ? `GSTIN: ${plantProfile.gst}\n` : ''}` +
                    `--------------------------------\n` +
                    `Invoice No: *${b.invNum}*\n` +
@@ -4244,9 +2935,8 @@
         function sendMonthlyBillEmail() {
             if (!currentBillSummary) return;
             const b = currentBillSummary;
-            const pName = plantProfile.name || 'RO Mineral Water';
             const toEmail = b.cust.email || '';
-            const subject = `${b.isGst ? 'GST Tax Invoice' : 'Monthly Water Bill'} - ${b.monthLabel} (${pName})`;
+            const subject = `${b.isGst ? 'GST Tax Invoice' : 'Monthly Water Bill'} - ${b.monthLabel} (${plantProfile.name || 'Priya Mineral Water'})`;
             const body = buildMonthlyBillText(b).replace(/\*/g, '');
             window.open(`mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
         }
@@ -4271,7 +2961,7 @@
         function savePayment(e) {
             e.preventDefault();
             const customerId = document.getElementById('pay-customer-select').value;
-            const date = (isAdminMode || isDemoMode)
+            const date = isAdminMode
                 ? document.getElementById('pay-date').value
                 : getTodayStr();
             const amount = parseFloat(document.getElementById('pay-amount').value);
@@ -4299,10 +2989,9 @@
             window.refreshAllViews();
             showToast(`₹${amount} પેમેન્ટ જમા થઈ ગયું!`);
 
-            if (cust && !isDemoMode) {
+            if (cust) {
                 const ledger = getCustomerLedger(customerId);
-                const pName = plantProfile.name || 'RO Mineral Water';
-                const msg = `*✅ Payment Receipt - ${pName}*\n` +
+                const msg = `*✅ Payment Receipt - ${plantProfile.name || 'Priya Mineral Water'}*\n` +
                             `Customer: *${cust.name}*\n` +
                             `Date: ${formatDisplayDate(date)}\n` +
                             `Amount Received: *₹${amount.toFixed(2)}* (${mode})\n` +
@@ -4315,7 +3004,7 @@
         }
 
         function deletePayment(id) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('પેમેન્ટ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -4349,7 +3038,7 @@
                         <td class="py-3 px-4 text-slate-500 text-xs">${p.note || '-'}</td>
                         <td class="py-3 px-4 font-bold text-emerald-700">₹${(parseFloat(p.amount) || 0).toFixed(2)}</td>
                         <td class="py-3 px-4 text-right">
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="deletePayment('${p.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
                                 : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
                             }
@@ -4361,7 +3050,7 @@
 
         function saveExpense(e) {
             e.preventDefault();
-            const date = (isAdminMode || isDemoMode)
+            const date = isAdminMode
                 ? (document.getElementById('exp-date')?.value || getTodayStr())
                 : getTodayStr();
             const category = document.getElementById('exp-category')?.value || 'Other Plant Expense';
@@ -4391,7 +3080,7 @@
         }
 
         function deleteExpense(id) {
-            if (!isAdminMode && !isDemoMode) {
+            if (!isAdminMode) {
                 showToast('ખર્ચ Delete કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 handleRoleToggle();
                 return;
@@ -4438,7 +3127,7 @@
                         <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${ex.mode}</span></td>
                         <td class="py-3 px-4 font-extrabold text-rose-600">₹${(parseFloat(ex.amount) || 0).toFixed(2)}</td>
                         <td class="py-3 px-4 text-right">
-                            ${(isAdminMode || isDemoMode)
+                            ${isAdminMode
                                 ? `<button onclick="deleteExpense('${ex.id}')" class="text-xs text-red-600 hover:underline font-semibold">Delete</button>`
                                 : `<span class="text-xs text-slate-400 font-semibold">🔒 Locked</span>`
                             }
@@ -4655,23 +3344,10 @@
         }
 
         function updateHeaderBranding() {
-            const pName = plantProfile.name || 'RO Plant Manager';
-            const pCode = plantProfile.syncCode || 'not-set';
-
-            document.title = `${pName} - RO Plant Management`;
-
             const hLogo = document.getElementById('header-plant-logo');
             const hIcon = document.getElementById('header-default-icon');
             const hTitle = document.getElementById('header-plant-title');
-            if (hTitle) hTitle.textContent = pName;
-
-            const fName = document.getElementById('footer-plant-name');
-            const fCode = document.getElementById('footer-sync-id');
-            const mCode = document.getElementById('menu-plant-code-tag');
-            if (fName) fName.textContent = pName;
-            if (fCode) fCode.textContent = `Sync ID: ${pCode}`;
-            if (mCode) mCode.textContent = pCode;
-
+            if (hTitle) hTitle.textContent = plantProfile.name || 'Priya Mineral Water';
             if (hLogo && hIcon) {
                 if (plantProfile.logoData) {
                     hLogo.src = plantProfile.logoData;
@@ -4760,7 +3436,7 @@
 
         function loadSettingsForm() {
             document.getElementById('set-admin-pin').value = plantProfile.adminPin || '1234';
-            document.getElementById('set-plant-name').value = plantProfile.name || '';
+            document.getElementById('set-plant-name').value = plantProfile.name || 'Priya Mineral Water';
             document.getElementById('set-plant-tagline').value = plantProfile.tagline || '';
             document.getElementById('set-plant-gst').value = plantProfile.gst || '';
             document.getElementById('set-plant-email').value = plantProfile.email || '';
@@ -4774,7 +3450,7 @@
             document.getElementById('set-bank-ifsc').value = plantProfile.bankIfsc || '';
             document.getElementById('set-upi-1').value = plantProfile.upi1 || '';
             document.getElementById('set-upi-2').value = plantProfile.upi2 || '';
-            document.getElementById('sync-room-code').value = plantProfile.syncCode || '';
+            document.getElementById('sync-room-code').value = plantProfile.syncCode || 'priya-ro-plant-01';
             updateBrandPreviews();
         }
 
@@ -4788,8 +3464,7 @@
             if (newPin.length >= 4) {
                 plantProfile.adminPin = newPin;
             }
-            plantProfile.isConfigured = true;
-            plantProfile.name = document.getElementById('set-plant-name').value.trim() || 'RO Mineral Water';
+            plantProfile.name = document.getElementById('set-plant-name').value.trim() || 'Priya Mineral Water';
             plantProfile.tagline = document.getElementById('set-plant-tagline').value.trim();
             plantProfile.gst = document.getElementById('set-plant-gst').value.trim().toUpperCase();
             plantProfile.email = document.getElementById('set-plant-email').value.trim();
@@ -4809,31 +3484,21 @@
         }
 
         function connectLiveSync() {
-            const rawCode = (document.getElementById('sync-room-code').value || '').trim();
-            const cleanCode = sanitizeRoomCode(rawCode);
-            if (!cleanCode) {
-                showToast('કૃપા કરીને Unique Plant Sync Code નાખો!', 'error');
+            const code = (document.getElementById('sync-room-code').value || '').trim();
+            if (!code) {
+                showToast('કૃપા કરીને Plant Sync Code નાખો!', 'error');
                 return;
             }
-            document.getElementById('sync-room-code').value = cleanCode;
-            plantProfile.syncCode = cleanCode;
+            plantProfile.syncCode = code;
             persistData();
             if (typeof window.startFirebaseRoomListener === 'function') {
-                window.startFirebaseRoomListener(cleanCode);
+                window.startFirebaseRoomListener(code);
             }
-            showToast(`🔄 Sync Room "${cleanCode}" સાથે કનેક્ટ થઈ રહ્યું છે...`, 'info');
+            showToast(`🔄 Sync Room "${code}" સાથે કનેક્ટ થઈ રહ્યું છે...`, 'info');
         }
 
         function forceReconnectCloud() {
-            if (isDemoMode) {
-                blockIfDemoBilling('Live Cloud Sync');
-                return;
-            }
-            const code = plantProfile.syncCode;
-            if (!code) {
-                openSetupWizard();
-                return;
-            }
+            const code = plantProfile.syncCode || 'priya-ro-plant-01';
             showToast(`🔄 Reconnecting Cloud Sync (${code})...`, 'info');
             if (typeof window.reinitCloudSync === 'function') {
                 window.reinitCloudSync();
@@ -4846,7 +3511,6 @@
                 handleRoleToggle();
                 return;
             }
-            const prefix = sanitizeFilePrefix(plantProfile.name);
             const headers = ['Date', 'Customer Name', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
             const rows = entries.map(e => {
                 const cust = customers.find(c => c.id === e.customerId);
@@ -4875,23 +3539,23 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${prefix}_Full_Report_${getTodayStr()}.csv`;
+            a.download = `Priya_Mineral_Water_Report_${getTodayStr()}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('📊 Excel (.CSV) રિપોર્ટ ડાઉનલોડ થઈ ગયો!');
         }
 
         function downloadBackup() {
-            const prefix = sanitizeFilePrefix(plantProfile.name);
             const payload = JSON.stringify({ customers, entries, payments, cashSales, expenses, plantProfile }, null, 2);
-            const fileName = `${prefix}_Backup_${getTodayStr()}.json`;
+            const fileName = `Priya_Mineral_Water_Backup_${getTodayStr()}.json`;
             const blob = new Blob([payload], { type: 'application/json' });
 
+            // Mobile App (WebView / Android) & Mobile Browser Share/Save Support
             try {
                 const fileObj = new File([blob], fileName, { type: 'application/json' });
                 if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
                     navigator.share({
-                        title: `${plantProfile.name || 'RO Plant'} Backup`,
+                        title: 'Priya Mineral Water Backup',
                         text: 'RO Plant Full Data Backup File',
                         files: [fileObj]
                     }).then(() => {
@@ -4903,6 +3567,7 @@
                 console.warn('Web Share fallback to download:', e);
             }
 
+            // Standard Download (PC & Chrome Android)
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -4911,7 +3576,7 @@
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('⬇️ Backup ફાઈલ ડાઉનલોડ થઈ ગઈ!');
+            showToast('⬇️ Backup ફાઈલ ડાઉનલોડ થઈ ગઈ! (Downloads ફોલ્ડરમાં જુઓ)');
         }
 
         function restoreBackup(event) {
@@ -4921,19 +3586,14 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    isDemoMode = false;
-                    updateDemoModeUI();
                     if (Array.isArray(parsed.customers)) customers = parsed.customers;
                     if (Array.isArray(parsed.entries)) entries = parsed.entries;
                     if (Array.isArray(parsed.payments)) payments = parsed.payments;
                     if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
                     if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
-                    if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile, isConfigured: true };
+                    if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile };
                     persistData();
                     window.refreshAllViews();
-                    if (typeof window.startFirebaseRoomListener === 'function' && plantProfile.syncCode) {
-                        window.startFirebaseRoomListener(plantProfile.syncCode);
-                    }
                     showToast('✅ Backup સફળતાપૂર્વક Restore થઈ ગયું!');
                 } catch (err) {
                     showToast('❌ ખોટી Backup ફાઈલ છે!', 'error');
@@ -4948,31 +3608,24 @@
                 showToast('Reset કરવા માટે Owner Admin PIN જરૂરી છે!', 'error');
                 return;
             }
-            showConfirm('Reset All Data & Re-Setup?', 'બધા ગ્રાહકો, એન્ટ્રી, પેમેન્ટ અને ખર્ચનો ડેટા ભૂંસાઈ જશે અને નવો પ્લાન્ટ સેટઅપ વિઝાર્ડ ખુલશે. શું તમે ચોક્કસ છો?', () => {
+            showConfirm('Reset All Data?', 'બધા ગ્રાહકો, એન્ટ્રી, પેમેન્ટ અને ખર્ચનો ડેટા ભૂંસાઈ જશે. શું તમે ચોક્કસ છો?', () => {
                 customers = [];
                 entries = [];
                 payments = [];
                 cashSales = [];
                 expenses = [];
-                plantProfile.isConfigured = false;
-                plantProfile.name = '';
-                plantProfile.syncCode = '';
-                window.saveLocalOnly();
+                persistData();
                 window.refreshAllViews();
-                openSetupWizard();
-                showToast('All local data cleared.', 'info');
+                showToast('All data cleared.', 'info');
             });
         }
 
         window.refreshAllViews = function() {
             updateHeaderBranding();
-            updateAccountProfileUI();
             updateDashboardStats();
             renderDailyEntryBoard();
             renderTodayEntriesTable();
             renderAllHistoryTable();
-            populateBillHistoryFilters();
-            renderAllMonthlyBillsHistory();
             renderCashSalesTable();
             renderCustomersTable();
             populateCustomerSelects();
@@ -4983,7 +3636,6 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            loadUserAccount();
             loadLocalData();
 
             const today = getTodayStr();
@@ -5011,27 +3663,13 @@
 
             applyRoleUI();
             switchTab('daily');
-
-            if (!currentUserAccount) {
-                openAuthScreen();
-            } else if (!plantProfile.isConfigured || !plantProfile.name || !plantProfile.syncCode) {
-                openSetupWizard();
-            }
         });
     </script>
 
-    <!-- Firebase Authentication (Google + Phone OTP) & Isolated Multi-Tenant Cloud Sync -->
+    <!-- Firebase Live Multi-Device Cloud Sync (PC + Delivery Boy Mobile) -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            signInAnonymously,
-            GoogleAuthProvider,
-            signInWithPopup,
-            RecaptchaVerifier,
-            signInWithPhoneNumber,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { initializeFirestore, getFirestore, doc, setDoc, getDocFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_FIREBASE_CONFIG = {
@@ -5044,84 +3682,10 @@
         };
 
         let db = null;
-        let auth = null;
         let activeUnsubscribe = null;
         let isApplyingRemote = false;
-        let confirmationResultObj = null;
-        window.hasRealPhoneConfirmation = false;
-
-        window.firebaseSignInWithGoogle = async function() {
-            if (!auth) return { success: false };
-            try {
-                const provider = new GoogleAuthProvider();
-                const result = await signInWithPopup(auth, provider);
-                const u = result.user;
-                return {
-                    success: true,
-                    user: {
-                        uid: u.uid,
-                        name: u.displayName || (u.email ? u.email.split('@')[0] : 'Google User'),
-                        email: u.email || '',
-                        phone: u.phoneNumber || '',
-                        photoURL: u.photoURL || '',
-                        provider: 'Google (Gmail)'
-                    }
-                };
-            } catch (err) {
-                console.warn('Google popup fallback:', err);
-                return { success: false, error: err };
-            }
-        };
-
-        window.firebaseSendPhoneOtp = async function(fullPhoneNumber) {
-            if (!auth) return false;
-            try {
-                if (!window.recaptchaVerifierInstance) {
-                    window.recaptchaVerifierInstance = new RecaptchaVerifier(auth, 'recaptcha-container', {
-                        size: 'invisible'
-                    });
-                }
-                confirmationResultObj = await signInWithPhoneNumber(auth, fullPhoneNumber, window.recaptchaVerifierInstance);
-                window.hasRealPhoneConfirmation = true;
-                return true;
-            } catch (err) {
-                console.warn('Firebase Phone SMS fallback to local OTP:', err);
-                window.hasRealPhoneConfirmation = false;
-                return false;
-            }
-        };
-
-        window.firebaseConfirmPhoneOtp = async function(otpCode, fallbackName) {
-            if (!confirmationResultObj) return { success: false };
-            try {
-                const result = await confirmationResultObj.confirm(otpCode);
-                const u = result.user;
-                return {
-                    success: true,
-                    user: {
-                        uid: u.uid,
-                        name: fallbackName || u.displayName || 'Mobile User',
-                        email: u.email || '',
-                        phone: u.phoneNumber || '',
-                        photoURL: '',
-                        provider: 'Mobile OTP'
-                    }
-                };
-            } catch (err) {
-                return { success: false, error: err };
-            }
-        };
-
-        window.firebaseSignOutUser = async function() {
-            if (!auth) return;
-            try {
-                await signOut(auth);
-                await signInAnonymously(auth);
-            } catch (e) {}
-        };
 
         function setSyncBadge(online, label, diagText = '') {
-            if (isDemoMode) return;
             const badge = document.getElementById('live-sync-badge');
             const dot = document.getElementById('sync-dot');
             const text = document.getElementById('sync-badge-text');
@@ -5140,7 +3704,6 @@
         }
 
         function applyCloudPayload(payloadStr, cleanRoom) {
-            if (isDemoMode) return;
             try {
                 isApplyingRemote = true;
                 const parsed = JSON.parse(payloadStr);
@@ -5150,7 +3713,7 @@
                 if (Array.isArray(parsed.cashSales)) cashSales = parsed.cashSales;
                 if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                 if (parsed.plantProfile) {
-                    plantProfile = { ...plantProfile, ...parsed.plantProfile, syncCode: cleanRoom, isConfigured: true };
+                    plantProfile = { ...plantProfile, ...parsed.plantProfile, syncCode: cleanRoom };
                 }
                 if (typeof window.saveLocalOnly === 'function') window.saveLocalOnly();
                 if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
@@ -5162,26 +3725,21 @@
         }
 
         window.startFirebaseRoomListener = async function(roomCode) {
-            if (isDemoMode) return;
-            const cleanRoom = (roomCode || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            if (!cleanRoom) {
-                setSyncBadge(false, 'Setup Required', 'Waiting for Unique Plant Sync ID');
-                return;
-            }
             if (!db) return;
+            const cleanRoom = (roomCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
             if (activeUnsubscribe) activeUnsubscribe();
 
             const docRef = doc(db, 'ro_plants', cleanRoom);
 
             try {
                 const serverSnap = await getDocFromServer(docRef);
-                setSyncBadge(true, `Live Sync (${cleanRoom})`, `Isolated Cloud Active (${cleanRoom})`);
+                setSyncBadge(true, `Live Sync (${cleanRoom})`, `Connected to Firebase Cloud (${cleanRoom})`);
                 if (serverSnap.exists() && serverSnap.data()?.payload) {
                     const localRaw = localStorage.getItem(STORAGE_KEY);
                     if (localRaw !== serverSnap.data().payload) {
                         applyCloudPayload(serverSnap.data().payload, cleanRoom);
                     }
-                } else if (plantProfile.isConfigured) {
+                } else {
                     await window.pushToCloudSync({ customers, entries, payments, cashSales, expenses, plantProfile });
                 }
             } catch (serverErr) {
@@ -5190,7 +3748,6 @@
             }
 
             activeUnsubscribe = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
-                if (isDemoMode) return;
                 const isFromCache = snap.metadata.fromCache;
                 if (!isFromCache) {
                     setSyncBadge(true, `Live Sync (${cleanRoom})`, `Live Cloud Active (${cleanRoom})`);
@@ -5210,14 +3767,12 @@
         };
 
         window.pushToCloudSync = async function(stateObj) {
-            if (isDemoMode || !db || isApplyingRemote) return;
-            const cleanRoom = (stateObj.plantProfile?.syncCode || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            if (!cleanRoom) return;
+            if (!db || isApplyingRemote) return;
+            const cleanRoom = (stateObj.plantProfile?.syncCode || 'priya-ro-plant-01').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
             try {
                 const docRef = doc(db, 'ro_plants', cleanRoom);
                 await setDoc(docRef, {
                     payload: JSON.stringify(stateObj),
-                    plantName: stateObj.plantProfile?.name || '',
                     updatedAt: Date.now()
                 }, { merge: true });
                 setSyncBadge(true, `Live Sync (${cleanRoom})`, `Synced at ${new Date().toLocaleTimeString()}`);
@@ -5228,7 +3783,6 @@
         };
 
         window.reinitCloudSync = async function() {
-            if (isDemoMode) return;
             try {
                 let app;
                 if (!getApps().length) {
@@ -5239,16 +3793,14 @@
                     if (!db) db = getFirestore(app);
                 }
 
-                auth = getAuth(app);
-                if (!auth.currentUser) {
-                    try {
-                        await signInAnonymously(auth);
-                    } catch (authErr) {
-                        console.warn('Anonymous auth skipped:', authErr);
-                    }
+                try {
+                    const auth = getAuth(app);
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Anonymous auth skipped:', authErr);
                 }
 
-                const savedRoom = plantProfile?.syncCode || '';
+                const savedRoom = plantProfile?.syncCode || 'priya-ro-plant-01';
                 await window.startFirebaseRoomListener(savedRoom);
             } catch (err) {
                 console.warn('Firebase init error:', err);
