@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2canvas for Monthly Bill PNG Image Download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF for Direct A4 PDF File Download & Share on Mobile/PC -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- Google Fonts: Inter & Noto Sans Gujarati -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -15,7 +17,27 @@
             font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
             background-color: #f0f7ff;
         }
+        /* Strict A4 Page Dimensions for Billing & Printing */
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        .a4-bill-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin-left: auto;
+            margin-right: auto;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
         @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
             body * {
                 visibility: hidden;
             }
@@ -23,12 +45,18 @@
                 visibility: visible;
             }
             #printable-invoice {
-                position: absolute;
+                position: fixed;
                 left: 0;
                 top: 0;
-                width: 100%;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                padding: 12mm !important;
+                margin: 0 !important;
                 box-shadow: none !important;
                 border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                z-index: 99999;
             }
             .no-print {
                 display: none !important;
@@ -143,34 +171,36 @@
                 </div>
                 <button type="button" onclick="closeExportFallbackModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
             </div>
-            <p class="text-xs text-slate-600">જો તમારા ફોનની App માં સીધી ફાઈલ ડાઉનલોડ ન થાય, તો નીચેના બટનથી <strong>Copy</strong> કરી WhatsApp/Notes માં પેસ્ટ કરો અથવા <strong>Direct Save Link</strong> દબાવો:</p>
-            <textarea id="export-fallback-text" readonly rows="6" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] text-slate-700 focus:outline-none"></textarea>
+            <p class="text-xs text-slate-600">ફોનની App માં ફાઈલ સેવ કરવા માટે <strong>📲 Save / Share File (Mobile App)</strong> દબાવી <em>Save to Device / Drive / WhatsApp</em> પસંદ કરો અથવા <strong>📋 Copy</strong> કરો:</p>
+            <textarea id="export-fallback-text" readonly rows="5" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] text-slate-700 focus:outline-none"></textarea>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <a id="export-fallback-data-link" href="#" download="backup.json" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">⬇️ Direct Save File</a>
-                <button type="button" onclick="copyFallbackExportText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">📋 Copy All Data</button>
-                <button type="button" onclick="closeExportFallbackModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Close</button>
+                <button type="button" onclick="shareFallbackFileMobile()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">📲 Save / Share File (Mobile)</button>
+                <a id="export-fallback-data-link" href="#" download="backup.json" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">⬇️ PC Download</a>
+                <button type="button" onclick="copyFallbackExportText()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">📋 Copy Data</button>
+                <button type="button" onclick="closeExportFallbackModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Bill Image View, Save & Share Modal (Works in Mobile App & PC) -->
+    <!-- Bill Image & A4 PDF View, Save & Share Modal (Works in Mobile App & PC) -->
     <div id="bill-image-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-100 my-auto space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🖼️ Monthly Bill View & Download</h3>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🖼️ A4 Monthly Bill View, Save & Share</h3>
                     <p id="bill-image-filename" class="text-xs font-mono text-sky-700"></p>
                 </div>
                 <button type="button" onclick="closeBillImageModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
             </div>
-            <div class="bg-slate-100 rounded-xl p-2 max-h-[60vh] overflow-auto border border-slate-200 flex justify-center">
-                <img id="bill-image-preview-img" src="" alt="Generated Monthly Bill" class="max-w-full h-auto rounded-lg shadow">
+            <div class="bg-slate-100 rounded-xl p-2 max-h-[58vh] overflow-auto border border-slate-200 flex justify-center">
+                <img id="bill-image-preview-img" src="" alt="Generated A4 Monthly Bill" class="max-w-full h-auto rounded-lg shadow">
             </div>
-            <p class="text-[11px] text-slate-500 text-center">💡 મોબાઈલ એપમાં ફોટો સેવ કરવા માટે ફોટા પર આંગળી દબાવી રાખો (Long Press -> Save Image) અથવા નીચેનું બટન દબાવો.</p>
+            <p class="text-[11px] text-slate-500 text-center">💡 ફોનની App માં બિલ સેવ કરવા માટે <strong>📲 Share / Save A4 PDF</strong> દબાવો (ત્યાંથી <em>Save to Files / Drive / WhatsApp</em> થઈ જશે).</p>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-                <a id="bill-image-download-link" href="#" download="Monthly_Bill.png" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow transition">⬇️ Save Bill Image (PNG)</a>
-                <button type="button" onclick="shareBillImageMobile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">📲 Share Image</button>
-                <button type="button" onclick="closeBillImageModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">Close</button>
+                <button type="button" onclick="downloadOrShareA4BillPDF()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow transition">📄 Share / Save A4 PDF</button>
+                <button type="button" onclick="shareBillImageMobile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">📲 Share Image (PNG)</button>
+                <a id="bill-image-download-link" href="#" download="Monthly_Bill_A4.png" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow transition">⬇️ PC Save PNG</a>
+                <button type="button" onclick="closeBillImageModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">Close</button>
             </div>
         </div>
     </div>
@@ -777,34 +807,39 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div id="bill-actions-bar" class="hidden flex-wrap items-center gap-3 mt-5 pt-4 border-t border-slate-100">
-                    <button onclick="openBillViewFocus()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm shadow transition">
-                        <span>👁️ Bill View (બિલ જુઓ)</span>
+                <div id="bill-actions-bar" class="hidden flex-wrap items-center gap-2.5 mt-5 pt-4 border-t border-slate-100">
+                    <button onclick="openBillViewFocus()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>👁️ A4 Bill View</span>
                     </button>
-                    <button onclick="sendMonthlyBillWhatsApp()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
-                        <span>📲 Send on WhatsApp</span>
+                    <button onclick="sendMonthlyBillWhatsApp()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>📲 WhatsApp Text</span>
                     </button>
-                    <button onclick="sendMonthlyBillEmail()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow transition">
-                        <span>✉️ Send via Email</span>
+                    <button onclick="downloadOrShareA4BillPDF()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>📄 A4 PDF Save / Send</span>
                     </button>
-                    <button onclick="downloadBillAsImage()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow transition">
-                        <span>🖼️ View & Download Bill Image</span>
+                    <button onclick="downloadBillAsImage()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>🖼️ A4 Bill Image</span>
                     </button>
-                    <button onclick="printOrSaveBillPDF()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow transition">
-                        <span>🖨️ Print / Save PDF</span>
+                    <button onclick="sendMonthlyBillEmail()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>✉️ Email</span>
+                    </button>
+                    <button onclick="printOrSaveBillPDF()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm shadow transition">
+                        <span>🖨️ Direct Print (Wi-Fi / Bluetooth A4)</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Printable Invoice Preview -->
-            <div id="bill-preview-wrapper" class="hidden">
-                <div id="printable-invoice" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 max-w-4xl mx-auto">
-                    <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-sky-700 pb-5">
+            <!-- Printable A4 Invoice Preview (Horizontal scroll on small phone screens so exact A4 proportions stay intact) -->
+            <div id="bill-preview-wrapper" class="hidden overflow-x-auto pb-4">
+                <div id="printable-invoice" class="a4-bill-sheet bg-white rounded-2xl p-8 sm:p-10 shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                    <div class="flex flex-row justify-between items-start gap-4 border-b-2 border-sky-700 pb-5">
                         <div class="flex items-start gap-4">
                             <img id="inv-plant-logo" src="" alt="Plant Logo" class="hidden w-16 h-16 object-contain rounded-xl border border-slate-200 p-1 bg-white">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span id="inv-badge-type" class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800">TAX INVOICE</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">A4 FORMAT</span>
                                 </div>
                                 <h1 id="inv-plant-name" class="text-2xl font-extrabold text-sky-900 mt-1">PRIYA MINERAL WATER</h1>
                                 <p id="inv-plant-tagline" class="text-xs text-slate-600">Pure & Hygienic RO Drinking Water</p>
@@ -813,7 +848,7 @@
                                 <p id="inv-plant-gst" class="text-xs font-bold text-slate-800 mt-1"></p>
                             </div>
                         </div>
-                        <div class="sm:text-right bg-slate-50 p-3.5 rounded-xl border border-slate-200 w-full sm:w-auto">
+                        <div class="text-right bg-slate-50 p-3.5 rounded-xl border border-slate-200 shrink-0">
                             <p class="text-xs text-slate-500 uppercase font-semibold">Invoice No.</p>
                             <p id="inv-number" class="text-base font-bold text-slate-900">PMW-001</p>
                             <p class="text-xs text-slate-500 uppercase font-semibold mt-2">Bill Date</p>
@@ -823,7 +858,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 bg-sky-50/60 p-4 rounded-xl border border-sky-100">
+                    <div class="grid grid-cols-2 gap-4 my-5 bg-sky-50/60 p-4 rounded-xl border border-sky-100">
                         <div>
                             <p class="text-xs font-bold text-sky-800 uppercase mb-1">Bill To (ગ્રાહકની વિગત):</p>
                             <p id="inv-cust-name" class="text-base font-bold text-slate-900"></p>
@@ -832,7 +867,7 @@
                             <p id="inv-cust-phone" class="text-xs text-slate-700 font-medium mt-1"></p>
                             <p id="inv-cust-email" class="text-xs text-slate-600"></p>
                         </div>
-                        <div class="sm:text-right flex flex-col justify-center">
+                        <div class="text-right flex flex-col justify-center">
                             <div id="inv-cust-gst-box">
                                 <p class="text-xs font-bold text-slate-500 uppercase">Customer GSTIN</p>
                                 <p id="inv-cust-gst" class="text-sm font-extrabold text-slate-800"></p>
@@ -840,7 +875,7 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto mb-5">
+                    <div class="mb-5">
                         <table class="w-full text-left border-collapse border border-slate-200">
                             <thead>
                                 <tr class="bg-sky-800 text-white text-xs uppercase">
@@ -858,10 +893,11 @@
 
                     <div class="mb-5">
                         <p class="text-xs font-bold text-slate-700 uppercase mb-2">Date-wise Delivery Log (તારીખ મુજબ વિગત):</p>
-                        <div id="inv-daily-breakdown" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs"></div>
+                        <div id="inv-daily-breakdown" class="grid grid-cols-6 gap-2 text-xs"></div>
+                    </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row justify-between items-start gap-6 border-t border-slate-200 pt-4">
+                    <div class="flex flex-row justify-between items-start gap-6 border-t border-slate-200 pt-5 mt-auto">
                         <div class="flex items-start gap-3 text-xs text-slate-600 max-w-md">
                             <img id="inv-upi-qr" src="" alt="UPI QR" class="hidden w-24 h-24 object-contain rounded-xl border border-slate-200 p-1 bg-white shrink-0">
                             <div>
@@ -870,7 +906,7 @@
                                 <p class="mt-2 text-slate-500 italic">Thank you for choosing Priya Mineral Water!</p>
                             </div>
                         </div>
-                        <div class="w-full sm:w-72 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                        <div class="w-72 shrink-0 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
                             <div class="flex justify-between text-slate-600">
                                 <span>Subtotal (કુલ રકમ):</span>
                                 <span id="inv-subtotal" class="font-semibold">₹0.00</span>
@@ -3057,51 +3093,109 @@
         }
 
         let lastGeneratedBillDataUrl = '';
-        let lastGeneratedBillFileName = 'Monthly_Bill.png';
+        let lastGeneratedBillFileName = 'Monthly_Bill_A4.png';
 
-        function downloadBillAsImage() {
+        async function captureA4InvoiceCanvas() {
             const invoiceEl = document.getElementById('printable-invoice');
-            if (!invoiceEl || typeof html2canvas === 'undefined') {
-                showToast('Bill image generator loading, please try again.', 'error');
+            if (!invoiceEl || typeof html2canvas === 'undefined') return null;
+            // Capture exact 794px x 1123px (210mm x 297mm @ 96dpi) at 2x scale for crisp A4 output
+            return await html2canvas(invoiceEl, {
+                scale: 2,
+                width: 794,
+                windowWidth: 1024,
+                backgroundColor: '#ffffff',
+                useCORS: true
+            });
+        }
+
+        async function downloadBillAsImage() {
+            const canvas = await captureA4InvoiceCanvas();
+            if (!canvas) {
+                showToast('A4 Bill generator loading, please try again.', 'error');
                 return;
             }
-            showToast('બિલનો ફોટો (PNG) તૈયાર થઈ રહ્યો છે...', 'info');
-            html2canvas(invoiceEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
-                const dataUrl = canvas.toDataURL('image/png');
-                const fileName = currentBillSummary
-                    ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}.png`
-                    : 'Monthly_Bill.png';
+            showToast('A4 બિલનો ફોટો (PNG) તૈયાર થઈ રહ્યો છે...', 'info');
+            const dataUrl = canvas.toDataURL('image/png');
+            const fileName = currentBillSummary
+                ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}_A4.png`
+                : 'Monthly_Bill_A4.png';
 
-                lastGeneratedBillDataUrl = dataUrl;
-                lastGeneratedBillFileName = fileName;
+            lastGeneratedBillDataUrl = dataUrl;
+            lastGeneratedBillFileName = fileName;
 
-                // 1. Trigger direct download on PC/Chrome
-                try {
-                    const link = document.createElement('a');
-                    link.download = fileName;
-                    link.href = dataUrl;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                } catch (e) {}
+            // 1. Trigger direct download on PC/Chrome
+            try {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {}
 
-                // 2. Open Bill Image Preview & Save Modal (100% works on Android APK & PC)
-                const modal = document.getElementById('bill-image-modal');
-                const imgEl = document.getElementById('bill-image-preview-img');
-                const fnEl = document.getElementById('bill-image-filename');
-                const dlLink = document.getElementById('bill-image-download-link');
-                if (imgEl) imgEl.src = dataUrl;
-                if (fnEl) fnEl.textContent = fileName;
-                if (dlLink) {
-                    dlLink.href = dataUrl;
-                    dlLink.setAttribute('download', fileName);
-                }
-                if (modal) {
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                }
-                showToast('🖼️ Bill Image તૈયાર છે! Save અથવા Share કરો.');
+            // 2. Open A4 Bill Preview & Mobile Share/Save Modal
+            const modal = document.getElementById('bill-image-modal');
+            const imgEl = document.getElementById('bill-image-preview-img');
+            const fnEl = document.getElementById('bill-image-filename');
+            const dlLink = document.getElementById('bill-image-download-link');
+            if (imgEl) imgEl.src = dataUrl;
+            if (fnEl) fnEl.textContent = fileName;
+            if (dlLink) {
+                dlLink.href = dataUrl;
+                dlLink.setAttribute('download', fileName);
+            }
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            showToast('🖼️ A4 Bill Image તૈયાર છે!');
+        }
+
+        async function downloadOrShareA4BillPDF() {
+            const canvas = await captureA4InvoiceCanvas();
+            if (!canvas || !window.jspdf) {
+                showToast('A4 PDF generator loading, please try again.', 'error');
+                return;
+            }
+            showToast('📄 A4 PDF ફાઈલ તૈયાર થઈ રહી છે...', 'info');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
             });
+
+            const imgData = canvas.toDataURL('image/png');
+            const pageWidth = 210;
+            const pageHeight = 297;
+            const imgHeight = (canvas.height * pageWidth) / canvas.width;
+            const finalHeight = Math.min(imgHeight, pageHeight);
+
+            pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, finalHeight);
+
+            const pdfFileName = currentBillSummary
+                ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}_A4.pdf`
+                : 'Monthly_Bill_A4.pdf';
+
+            // 1. Try Mobile Native Share Sheet first (works inside Android APK to Save to Files / Drive / Send WhatsApp PDF!)
+            try {
+                const pdfBlob = pdf.output('blob');
+                const pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    await navigator.share({
+                        title: pdfFileName,
+                        files: [pdfFile]
+                    });
+                    showToast('✅ A4 PDF Share / Save થઈ ગયું!');
+                    return;
+                }
+            } catch (shareErr) {
+                console.warn('Mobile PDF share fallback:', shareErr);
+            }
+
+            // 2. Direct Download on PC & Mobile Chrome
+            pdf.save(pdfFileName);
+            showToast(`📄 ${pdfFileName} (A4 Size) ડાઉનલોડ થઈ ગયું!`);
         }
 
         function closeBillImageModal() {
@@ -3120,7 +3214,7 @@
                 const file = new File([blob], lastGeneratedBillFileName, { type: 'image/png' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     await navigator.share({
-                        title: 'Priya Mineral Water Bill',
+                        title: 'Priya Mineral Water A4 Bill',
                         files: [file]
                     });
                     return;
@@ -3128,41 +3222,69 @@
             } catch (err) {
                 console.warn('Share image fallback:', err);
             }
-            showToast('ફોટા પર આંગળી દબાવી રાખી Save Image કરો અથવા Download દબાવો.', 'info');
+            showToast('ફોટા પર આંગળી દબાવી રાખી Save Image કરો અથવા Share A4 PDF દબાવો.', 'info');
         }
 
         function printOrSaveBillPDF() {
             const invoiceEl = document.getElementById('printable-invoice');
             if (!invoiceEl) return;
 
-            // Open clean dedicated print popup window so Print & Save as PDF always works reliably
-            const printWin = window.open('', '_blank', 'width=900,height=750');
-            if (printWin) {
-                printWin.document.write(`
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <meta charset="UTF-8">
-                        <title>${currentBillSummary ? currentBillSummary.invNum : 'Monthly Bill'}</title>
-                        <script src="https://cdn.tailwindcss.com"><\/script>
-                        <style>
-                            body { font-family: Arial, sans-serif; padding: 20px; background: #fff; }
-                            @media print { body { padding: 0; } }
-                        </style>
-                    </head>
-                    <body>
-                        ${invoiceEl.outerHTML}
-                        <script>
-                            setTimeout(() => { window.print(); }, 600);
-                        <\/script>
-                    </body>
-                    </html>
-                `);
-                printWin.document.close();
-            } else {
-                // Fallback if popup blocked (e.g., inside WebView) -> open PNG Bill View & Save
-                downloadBillAsImage();
+            // Direct native print on the current window (Automatically triggers Android Wi-Fi / Bluetooth Print Service & PC A4 Print!)
+            closeBillImageModal();
+            closeAppMenu();
+            showToast('🖨️ Wi-Fi / Bluetooth A4 Print ખૂલી રહ્યું છે...', 'info');
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+        let lastFallbackExportData = { contentStr: '', fileName: 'backup.json', mimeType: 'application/json' };
+
+        async function shareFallbackFileMobile() {
+            const { contentStr, fileName, mimeType } = lastFallbackExportData;
+            if (!contentStr) return;
+            const baseMime = mimeType.split(';')[0];
+            try {
+                const blob = new Blob([contentStr], { type: baseMime });
+                const file = new File([blob], fileName, { type: baseMime });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: fileName,
+                        files: [file]
+                    });
+                    showToast('✅ ફાઈલ Share / Save થઈ ગઈ!');
+                    return;
+                }
+            } catch (err) {
+                console.warn('Mobile file share error:', err);
             }
+            // Fallback: copy text automatically if WebView blocks file sharing
+            copyFallbackExportText();
+        }
+
+        function triggerUniversalFileDownload(contentStr, fileName, mimeType, titleLabel) {
+            lastFallbackExportData = { contentStr, fileName, mimeType };
+
+            // 1. Trigger standard Blob download (Works on PC Chrome/Edge/Firefox & Mobile Chrome)
+            try {
+                const blob = new Blob([contentStr], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.setAttribute('download', fileName);
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 2500);
+            } catch (err) {
+                console.warn('Blob download fallback:', err);
+            }
+
+            // 2. Open Export Modal with Mobile Native Share/Save + Copy button (Works inside Android WebView APK)
+            openExportFallbackModal(contentStr, fileName, mimeType, titleLabel);
+            showToast(`📥 ${titleLabel} તૈયાર છે! ફોનમાં Save/Share અથવા Copy દબાવો.`);
         }
 
         function savePayment(e) {
