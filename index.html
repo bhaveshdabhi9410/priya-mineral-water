@@ -396,10 +396,10 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-slate-800">Daily Water Supply Entry (રોજની પાણી સપ્લાય એન્ટ્રી)</h2>
-                        <p class="text-xs text-slate-500">ગ્રાહક મુજબ જાર અથવા લિટર નાખીને Save દબાવો (WhatsApp પર SMS પણ જશે).</p>
+                        <p class="text-xs text-slate-500">ગ્રાહક નંબર, નામ અથવા મોબાઈલથી શોધી જાર/લિટર એન્ટ્રી કરો.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="daily-search-input" oninput="renderDailyEntryBoard()" placeholder="🔍 Search customer..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <input type="text" id="daily-search-input" oninput="renderDailyEntryBoard()" placeholder="🔍 Cust No, name, mobile..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <div class="flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
                             <label for="entry-date" class="text-xs font-semibold text-sky-900">Date:</label>
                             <input type="date" id="entry-date" onchange="renderDailyEntryBoard(); renderTodayEntriesTable();" class="bg-transparent text-xs sm:text-sm font-bold text-sky-800 focus:outline-none">
@@ -439,7 +439,7 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                                <th class="py-3 px-4 rounded-tl-xl">Customer / Company</th>
+                                <th class="py-3 px-4 rounded-tl-xl">Cust No / Customer</th>
                                 <th class="py-3 px-4">Type</th>
                                 <th class="py-3 px-4">Quantity</th>
                                 <th class="py-3 px-4">Rate (₹)</th>
@@ -544,7 +544,7 @@
                         <thead>
                             <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
                                 <th class="py-3 px-4 rounded-tl-xl">Date (તારીખ)</th>
-                                <th class="py-3 px-4">Customer / Company</th>
+                                <th class="py-3 px-4">Cust No / Customer</th>
                                 <th class="py-3 px-4">Type</th>
                                 <th class="py-3 px-4">Qty</th>
                                 <th class="py-3 px-4">Rate (₹)</th>
@@ -641,10 +641,10 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
                         <h3 class="text-lg font-bold text-slate-800">All Customers & Companies (બધા ગ્રાહકોની યાદી)</h3>
-                        <p class="text-xs text-slate-500">નામ, મોબાઈલ નંબર અથવા GST નંબરથી ગ્રાહક શોધો (Search).</p>
+                        <p class="text-xs text-slate-500">Customer Number, નામ, મોબાઈલ નંબર અથવા GST નંબરથી ગ્રાહક શોધો (Search).</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="🔍 Search name, mobile, GST..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="🔍 CUST-001, name, mobile..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                         <button onclick="switchTab('customers')" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow transition">
                             ➕ Add New Customer
                         </button>
@@ -654,7 +654,8 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                                <th class="py-3 px-4 rounded-tl-xl">Name / Company</th>
+                                <th class="py-3 px-4 rounded-tl-xl">Cust No</th>
+                                <th class="py-3 px-4">Name / Company</th>
                                 <th class="py-3 px-4">Mobile / Email</th>
                                 <th class="py-3 px-4">Bill Type & GST</th>
                                 <th class="py-3 px-4">Supply & Rates</th>
@@ -676,7 +677,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
                     <div>
                         <h2 id="customer-form-title" class="text-lg font-bold text-slate-800">Add New Customer / Company (નવો ગ્રાહક ઉમેરો)</h2>
-                        <p class="text-xs text-slate-500">દરેક ગ્રાહકનો અલગ ભાવ (Rate), GST નંબર, Email અને WhatsApp નંબર સેટ કરો.</p>
+                        <p class="text-xs text-slate-500">દરેક ગ્રાહકનો Customer Number, અલગ ભાવ (Rate), GST નંબર, Email અને WhatsApp નંબર સેટ કરો.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="downloadCustomerExcelForm()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
@@ -692,10 +693,15 @@
                     </div>
                 </div>
 
-                <form id="customer-form" onsubmit="saveCustomer(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <form id="customer-form" onsubmit="saveCustomer(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <input type="hidden" id="cust-id">
 
                     <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer No (ગ્રાહક નંબર)</label>
+                        <input type="text" id="cust-number" placeholder="Auto: CUST-001" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-mono font-bold text-sky-900 uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <div class="lg:col-span-2">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Company Name (નામ) *</label>
                         <input type="text" id="cust-name" required placeholder="e.g., Shree Krishna Industries" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
@@ -752,12 +758,12 @@
                         <input type="number" step="0.01" id="cust-opening-bal" value="0" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
-                    <div class="md:col-span-2 lg:col-span-3">
+                    <div class="md:col-span-2 lg:col-span-4">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Delivery Address (સરનામું)</label>
                         <input type="text" id="cust-address" placeholder="Shop/Office No, Area, City..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
-                    <div class="md:col-span-2 lg:col-span-3 flex items-center justify-end gap-3 pt-2">
+                    <div class="md:col-span-2 lg:col-span-4 flex items-center justify-end gap-3 pt-2">
                         <button type="button" onclick="resetCustomerForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
                             Clear Form
                         </button>
@@ -777,7 +783,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Generate Monthly Bill (માસિક બિલ બનાવો અને મોકલો)</h2>
                     <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-                        Automatic GST / Non-GST Selection
+                        Automatic GST / Non-GST + Customer No
                     </span>
                 </div>
 
@@ -829,7 +835,7 @@
                 </div>
             </div>
 
-            <!-- Printable A4 Invoice Preview (Horizontal scroll on small phone screens so exact A4 proportions stay intact) -->
+            <!-- Printable A4 Invoice Preview -->
             <div id="bill-preview-wrapper" class="hidden overflow-x-auto pb-4">
                 <div id="printable-invoice" class="a4-bill-sheet bg-white rounded-2xl p-8 sm:p-10 shadow-md border border-slate-200 flex flex-col justify-between">
                     <div>
@@ -861,7 +867,10 @@
                     <div class="grid grid-cols-2 gap-4 my-5 bg-sky-50/60 p-4 rounded-xl border border-sky-100">
                         <div>
                             <p class="text-xs font-bold text-sky-800 uppercase mb-1">Bill To (ગ્રાહકની વિગત):</p>
-                            <p id="inv-cust-name" class="text-base font-bold text-slate-900"></p>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p id="inv-cust-name" class="text-base font-bold text-slate-900"></p>
+                                <span id="inv-cust-number-badge" class="px-2 py-0.5 rounded bg-sky-800 text-white text-xs font-mono font-bold">CUST-001</span>
+                            </div>
                             <p id="inv-cust-contact" class="text-xs text-slate-600"></p>
                             <p id="inv-cust-address" class="text-xs text-slate-600 mt-0.5"></p>
                             <p id="inv-cust-phone" class="text-xs text-slate-700 font-medium mt-1"></p>
@@ -939,6 +948,44 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ALL MONTHLY BILLS ARCHIVE (GST & NON-GST) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">📚 All Monthly Bills (GST & Non-GST)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Customer Number, Name, Company Name અથવા Mobile Number થી શોધો અને કોઈ પણ મહિનાનું બિલ ખોલો.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="text" id="archive-bill-search" oninput="renderAllMonthlyBillsArchive()" placeholder="🔍 CUST-001, Name, Company, Mobile..." class="w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <input type="month" id="archive-bill-month" onchange="renderAllMonthlyBillsArchive()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none">
+                        <select id="archive-bill-type" onchange="renderAllMonthlyBillsArchive()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none">
+                            <option value="ALL">All (GST & Non-GST)</option>
+                            <option value="GST">GST Only</option>
+                            <option value="NON_GST">Non-GST Only</option>
+                        </select>
+                        <button type="button" onclick="clearArchiveBillFilters()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Reset</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Cust No</th>
+                                <th class="py-3 px-4">Month</th>
+                                <th class="py-3 px-4">Customer / Company</th>
+                                <th class="py-3 px-4">Mobile</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4 text-right">Month Bill (₹)</th>
+                                <th class="py-3 px-4 text-right">Net Payable (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Open Bill</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-bills-archive-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
                 </div>
             </div>
         </section>
@@ -1393,6 +1440,35 @@
             adminPin: '1234'
         };
 
+        // Ensure every customer has a unique Customer Number (CUST-001, CUST-002, ...)
+        function ensureCustomerNumbers() {
+            const used = new Set();
+            customers.forEach(c => {
+                if (c.custNo) used.add(String(c.custNo).trim().toUpperCase());
+            });
+            let counter = 1;
+            let changed = false;
+            customers.forEach(c => {
+                if (!c.custNo || !String(c.custNo).trim()) {
+                    while (used.has(`CUST-${String(counter).padStart(3, '0')}`)) counter++;
+                    c.custNo = `CUST-${String(counter).padStart(3, '0')}`;
+                    used.add(c.custNo);
+                    counter++;
+                    changed = true;
+                } else {
+                    c.custNo = String(c.custNo).trim().toUpperCase();
+                }
+            });
+            return changed;
+        }
+
+        function getNextCustomerNumber() {
+            const used = new Set(customers.map(c => String(c.custNo || '').trim().toUpperCase()));
+            let counter = customers.length + 1;
+            while (used.has(`CUST-${String(counter).padStart(3, '0')}`)) counter++;
+            return `CUST-${String(counter).padStart(3, '0')}`;
+        }
+
         function getFormattedPlantContacts() {
             const parts = [];
             if (plantProfile.contact1Name || plantProfile.contact1Phone) {
@@ -1540,6 +1616,7 @@
                     if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                     if (parsed.plantProfile) plantProfile = { ...plantProfile, ...parsed.plantProfile };
                 }
+                ensureCustomerNumbers();
             } catch (e) {
                 console.error('Local load error:', e);
             }
@@ -1561,6 +1638,7 @@
         };
 
         function persistData() {
+            ensureCustomerNumbers();
             window.saveLocalOnly();
             if (typeof window.pushToCloudSync === 'function') {
                 window.pushToCloudSync({
@@ -1691,9 +1769,15 @@
                 renderCashSalesTable();
             } else if (tabName === 'customerlist') {
                 renderCustomersTable();
+            } else if (tabName === 'customers') {
+                const numEl = document.getElementById('cust-number');
+                if (numEl && !document.getElementById('cust-id')?.value) {
+                    numEl.value = getNextCustomerNumber();
+                }
             } else if (tabName === 'billing') {
                 populateCustomerSelects();
                 generateMonthlyBill();
+                renderAllMonthlyBillsArchive();
             } else if (tabName === 'payments') {
                 populateCustomerSelects();
                 renderPaymentsTable();
@@ -1943,6 +2027,7 @@
                 return;
             }
 
+            const custNoInput = (document.getElementById('cust-number')?.value || '').trim().toUpperCase();
             const name = document.getElementById('cust-name').value.trim();
             const contact = document.getElementById('cust-contact').value.trim();
             const phone = document.getElementById('cust-phone').value.trim();
@@ -1960,15 +2045,18 @@
                 return;
             }
 
+            const custNo = custNoInput || getNextCustomerNumber();
+
             if (id) {
                 const idx = customers.findIndex(c => c.id === id);
                 if (idx !== -1) {
-                    customers[idx] = { ...customers[idx], name, contact, phone, email, gstType, gstin, supplyType, rateJar, rateLitre, openingBal, address };
+                    customers[idx] = { ...customers[idx], custNo, name, contact, phone, email, gstType, gstin, supplyType, rateJar, rateLitre, openingBal, address };
                     showToast('ગ્રાહકની વિગત અપડેટ થઈ ગઈ!');
                 }
             } else {
                 customers.push({
                     id: 'cust_' + Date.now(),
+                    custNo,
                     name,
                     contact,
                     phone,
@@ -1981,7 +2069,7 @@
                     openingBal,
                     address
                 });
-                showToast('નવો ગ્રાહક ઉમેરાઈ ગયો!');
+                showToast(`નવો ગ્રાહક (${custNo}) ઉમેરાઈ ગયો!`);
             }
 
             persistData();
@@ -1999,6 +2087,7 @@
             if (!c) return;
 
             document.getElementById('cust-id').value = c.id;
+            document.getElementById('cust-number').value = c.custNo || '';
             document.getElementById('cust-name').value = c.name;
             document.getElementById('cust-contact').value = c.contact || '';
             document.getElementById('cust-phone').value = c.phone;
@@ -2014,7 +2103,7 @@
             toggleGstInput();
             updateRateVisibility();
 
-            document.getElementById('customer-form-title').textContent = `Edit Customer: ${c.name}`;
+            document.getElementById('customer-form-title').textContent = `Edit Customer: ${c.name} (${c.custNo || ''})`;
             document.getElementById('save-customer-btn').textContent = '✅ Update Customer';
             switchTab('customers');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2037,6 +2126,7 @@
         function resetCustomerForm() {
             document.getElementById('customer-form').reset();
             document.getElementById('cust-id').value = '';
+            document.getElementById('cust-number').value = getNextCustomerNumber();
             document.getElementById('cust-rate-jar').value = '25';
             document.getElementById('cust-rate-litre').value = '2';
             document.getElementById('cust-opening-bal').value = '0';
@@ -2048,7 +2138,7 @@
 
         function downloadCustomerExcelForm() {
             const headers = [
-                'Sr No',
+                'Customer No',
                 'Company / Customer Name (નામ)*',
                 'Contact Person Name (વ્યક્તિનું નામ)',
                 'WhatsApp Mobile Number (મોબાઈલ)*',
@@ -2065,7 +2155,7 @@
             let dataRows = [];
             if (customers.length > 0) {
                 dataRows = customers.map((c, idx) => [
-                    String(idx + 1),
+                    c.custNo || `CUST-${String(idx + 1).padStart(3, '0')}`,
                     c.name || '',
                     c.contact || '',
                     c.phone || '',
@@ -2080,34 +2170,8 @@
                 ]);
             } else {
                 dataRows = [
-                    [
-                        '1',
-                        'Shree Krishna Industries',
-                        'Rameshbhai Patel',
-                        '9825012345',
-                        'accounts@krishnaind.com',
-                        'GST',
-                        '24AABCU9603R1ZM',
-                        'JAR',
-                        '25',
-                        '0',
-                        '0',
-                        'Plot 45, GIDC Phase 2, Ahmedabad'
-                    ],
-                    [
-                        '2',
-                        'Patel Medical Store',
-                        'Maheshbhai',
-                        '9879012345',
-                        'patelmed@gmail.com',
-                        'NON_GST',
-                        '',
-                        'BOTH',
-                        '25',
-                        '2',
-                        '500',
-                        'Shop 12, Station Road, Anand'
-                    ]
+                    ['CUST-001', 'Shree Krishna Industries', 'Rameshbhai Patel', '9825012345', 'accounts@krishnaind.com', 'GST', '24AABCU9603R1ZM', 'JAR', '25', '0', '0', 'Plot 45, GIDC Phase 2, Ahmedabad'],
+                    ['CUST-002', 'Patel Medical Store', 'Maheshbhai', '9879012345', 'patelmed@gmail.com', 'NON_GST', '', 'BOTH', '25', '2', '500', 'Shop 12, Station Road, Anand']
                 ];
             }
 
@@ -2159,6 +2223,7 @@
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCSVLine(lines[i]);
                         if (cols.length < 4) continue;
+                        const custNo = (cols[0] || '').trim().toUpperCase();
                         const name = (cols[1] || '').trim();
                         const contact = (cols[2] || '').trim();
                         const phone = (cols[3] || '').trim();
@@ -2175,19 +2240,21 @@
                         const openingBal = parseFloat(cols[10]) || 0;
                         const address = (cols[11] || '').trim();
 
-                        // Duplicate check by Mobile Number (last 10 digits) or exact Customer Name
                         const cleanNewPhone = phone.replace(/\D/g, '').slice(-10);
                         const cleanNewName = name.toLowerCase();
 
                         const existingIdx = customers.findIndex(c => {
+                            const cNo = (c.custNo || '').trim().toUpperCase();
                             const cPhone = (c.phone || '').replace(/\D/g, '').slice(-10);
                             const cName = (c.name || '').trim().toLowerCase();
-                            return (cleanNewPhone && cPhone && cleanNewPhone === cPhone) || (cName === cleanNewName);
+                            return (custNo && cNo && custNo === cNo) || (cleanNewPhone && cPhone && cleanNewPhone === cPhone) || (cName === cleanNewName);
                         });
 
                         if (existingIdx !== -1) {
                             const ex = customers[existingIdx];
+                            const finalCustNo = custNo || ex.custNo || getNextCustomerNumber();
                             const isUnchanged =
+                                (ex.custNo || '').trim().toUpperCase() === finalCustNo &&
                                 (ex.name || '').trim() === name &&
                                 (ex.contact || '').trim() === contact &&
                                 (ex.phone || '').trim() === phone &&
@@ -2205,6 +2272,7 @@
                             } else {
                                 customers[existingIdx] = {
                                     ...ex,
+                                    custNo: finalCustNo,
                                     name,
                                     contact,
                                     phone,
@@ -2222,6 +2290,7 @@
                         } else {
                             customers.push({
                                 id: 'cust_' + Date.now() + '_' + i,
+                                custNo: custNo || getNextCustomerNumber(),
                                 name,
                                 contact,
                                 phone,
@@ -2261,6 +2330,7 @@
             const search = (document.getElementById('customer-search')?.value || '').toLowerCase();
 
             const filtered = customers.filter(c =>
+                (c.custNo || '').toLowerCase().includes(search) ||
                 c.name.toLowerCase().includes(search) ||
                 (c.phone || '').includes(search) ||
                 (c.gstin || '').toLowerCase().includes(search) ||
@@ -2269,7 +2339,7 @@
 
             tbody.innerHTML = '';
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">કોઈ ગ્રાહક મળ્યો નથી.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">કોઈ ગ્રાહક મળ્યો નથી.</td></tr>`;
                 return;
             }
 
@@ -2282,6 +2352,7 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-3.5 px-4 font-mono font-extrabold text-sky-900 whitespace-nowrap">${c.custNo || '-'}</td>
                         <td class="py-3.5 px-4">
                             <p class="font-bold text-slate-800">${c.name}</p>
                             <p class="text-xs text-slate-500">${c.contact ? c.contact + ' • ' : ''}${c.address || ''}</p>
@@ -2333,6 +2404,7 @@
             grid.innerHTML = '';
 
             const filteredCustomers = customers.filter(c =>
+                (c.custNo || '').toLowerCase().includes(search) ||
                 c.name.toLowerCase().includes(search) ||
                 (c.phone || '').includes(search) ||
                 (c.address || '').toLowerCase().includes(search)
@@ -2351,8 +2423,11 @@
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <div>
-                                    <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
-                                    <p class="text-xs text-slate-500">📞 ${c.phone} ${c.gstType === 'GST' ? '• <span class="text-indigo-700 font-semibold">GST</span>' : ''}</p>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-extrabold">${c.custNo || ''}</span>
+                                        <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">📞 ${c.phone} ${c.gstType === 'GST' ? '• <span class="text-indigo-700 font-semibold">GST</span>' : ''}</p>
                                 </div>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${todayJarTotal > 0 || todayLitreTotal > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/70 text-slate-600'}">
                                     ${todayJarTotal > 0 ? `${todayJarTotal} Jar ` : ''}${todayLitreTotal > 0 ? `${todayLitreTotal} L` : ''}${todayJarTotal === 0 && todayLitreTotal === 0 ? '0 Entry' : ''}
@@ -2452,7 +2527,7 @@
             if (custSelect) {
                 custSelect.innerHTML = '';
                 customers.forEach(c => {
-                    custSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    custSelect.innerHTML += `<option value="${c.id}">${c.custNo ? c.custNo + ' - ' : ''}${c.name}</option>`;
                 });
                 custSelect.value = ent.customerId;
                 custSelect.disabled = !isAdminMode;
@@ -2559,12 +2634,16 @@
             filtered.forEach(e => {
                 const cust = customers.find(c => c.id === e.customerId);
                 const custName = cust ? cust.name : 'Unknown Customer';
+                const custNo = cust?.custNo || '';
                 const amt = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
                 const unitLabel = e.type === 'JAR' ? '20L Jar' : 'Litre';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 font-semibold text-slate-800">${custName}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">
+                            ${custNo ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-bold mr-1.5">${custNo}</span>` : ''}
+                            ${custName}
+                        </td>
                         <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-semibold ${e.type === 'JAR' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${unitLabel}</span></td>
                         <td class="py-3 px-4 font-bold">${e.qty}</td>
                         <td class="py-3 px-4">₹${e.rate}</td>
@@ -2693,6 +2772,7 @@
             list.forEach(e => {
                 const cust = customers.find(c => c.id === e.customerId);
                 const custName = cust ? cust.name : 'Unknown Customer';
+                const custNo = cust?.custNo || '';
                 const isGst = cust && cust.gstType === 'GST';
                 const totalWithGst = getEntryBilledAmount(e);
                 const unitLabel = e.type === 'JAR' ? '20L Jar' : 'Litre';
@@ -2701,6 +2781,7 @@
                     <tr class="hover:bg-sky-50/40 transition">
                         <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${formatDisplayDate(e.date)}</td>
                         <td class="py-3 px-4 font-bold text-slate-900">
+                            ${custNo ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-bold mr-1.5">${custNo}</span>` : ''}
                             ${custName}
                             ${isGst ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">GST</span>' : ''}
                         </td>
@@ -2730,7 +2811,7 @@
             const fromDate = document.getElementById('hist-from-date')?.value || 'Start';
             const toDate = document.getElementById('hist-to-date')?.value || getTodayStr();
 
-            const headers = ['Date', 'Customer Name', 'Mobile', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
+            const headers = ['Date', 'Customer No', 'Customer Name', 'Mobile', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
             const rows = list.map(e => {
                 const cust = customers.find(c => c.id === e.customerId);
                 const base = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
@@ -2738,6 +2819,7 @@
                 const gstAmt = isGst ? base * 0.18 : 0;
                 return [
                     formatDisplayDate(e.date),
+                    cust?.custNo || '',
                     cust ? cust.name : 'Unknown',
                     cust ? (cust.phone || '') : '',
                     isGst ? 'GST' : 'Non-GST',
@@ -2790,7 +2872,7 @@
             const ledger = getCustomerLedger(customerId);
             const msg = `*💧 ${plantProfile.name || 'Priya Mineral Water'}*\n` +
                         `📅 Date: *${formatDisplayDate(dateStr)}*\n` +
-                        `🏢 Customer: *${cust.name}*\n\n` +
+                        `🏢 Customer: *${cust.name}* (${cust.custNo || ''})\n\n` +
                         `*Today's Water Delivery:*\n` +
                         `${lines.join('\n')}\n\n` +
                         `💰 Today's Total: *₹${dayTotal.toFixed(2)}*\n` +
@@ -2813,7 +2895,7 @@
             if (billSelect) {
                 billSelect.innerHTML = `<option value="">-- ગ્રાહક પસંદ કરો --</option>`;
                 customers.forEach(c => {
-                    billSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.gstType === 'GST' ? 'GST' : 'Non-GST'})</option>`;
+                    billSelect.innerHTML += `<option value="${c.id}">${c.custNo ? c.custNo + ' - ' : ''}${c.name} (${c.gstType === 'GST' ? 'GST' : 'Non-GST'})</option>`;
                 });
                 billSelect.value = currentBillVal;
             }
@@ -2822,7 +2904,7 @@
                 paySelect.innerHTML = `<option value="">-- ગ્રાહક પસંદ કરો --</option>`;
                 customers.forEach(c => {
                     const ledger = getCustomerLedger(c.id);
-                    paySelect.innerHTML += `<option value="${c.id}">${c.name} (બાકી: ₹${ledger.netBalance.toFixed(0)})</option>`;
+                    paySelect.innerHTML += `<option value="${c.id}">${c.custNo ? c.custNo + ' - ' : ''}${c.name} (બાકી: ₹${ledger.netBalance.toFixed(0)})</option>`;
                 });
                 paySelect.value = currentPayVal;
             }
@@ -2830,7 +2912,7 @@
             if (histSelect) {
                 histSelect.innerHTML = `<option value="">All Customers (બધા ગ્રાહકો)</option>`;
                 customers.forEach(c => {
-                    histSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                    histSelect.innerHTML += `<option value="${c.id}">${c.custNo ? c.custNo + ' - ' : ''}${c.name}</option>`;
                 });
                 histSelect.value = currentHistVal;
             }
@@ -2889,12 +2971,15 @@
             document.getElementById('inv-plant-contact').textContent = getFormattedPlantContacts();
             document.getElementById('inv-plant-gst').textContent = isGst && plantProfile.gst ? `GSTIN: ${plantProfile.gst}` : '';
 
-            const invNum = `PMW-${monthStr.replace('-', '')}-${cust.id.slice(-4).toUpperCase()}`;
+            const custTag = (cust.custNo || cust.id.slice(-4)).replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+            const invNum = `PMW-${monthStr.replace('-', '')}-${custTag}`;
             document.getElementById('inv-number').textContent = invNum;
             document.getElementById('inv-date').textContent = formatDisplayDate(billDateStr);
             document.getElementById('inv-month').textContent = formatMonthName(monthStr);
 
             document.getElementById('inv-cust-name').textContent = cust.name;
+            const custNoBadge = document.getElementById('inv-cust-number-badge');
+            if (custNoBadge) custNoBadge.textContent = cust.custNo || 'CUST-001';
             document.getElementById('inv-cust-contact').textContent = cust.contact ? `Attn: ${cust.contact}` : '';
             document.getElementById('inv-cust-address').textContent = cust.address || '';
             document.getElementById('inv-cust-phone').textContent = `Mobile: ${cust.phone}`;
@@ -3029,6 +3114,121 @@
             actionsBar.classList.add('flex');
         }
 
+        function clearArchiveBillFilters() {
+            const sEl = document.getElementById('archive-bill-search');
+            const mEl = document.getElementById('archive-bill-month');
+            const tEl = document.getElementById('archive-bill-type');
+            if (sEl) sEl.value = '';
+            if (mEl) mEl.value = '';
+            if (tEl) tEl.value = 'ALL';
+            renderAllMonthlyBillsArchive();
+        }
+
+        function openBillFromArchive(custId, monthStr) {
+            const custSel = document.getElementById('bill-customer-select');
+            const monthSel = document.getElementById('bill-month-select');
+            const overrideSel = document.getElementById('bill-format-override');
+            if (custSel) custSel.value = custId;
+            if (monthSel) monthSel.value = monthStr;
+            if (overrideSel) overrideSel.value = 'AUTO';
+            generateMonthlyBill();
+            const wrap = document.getElementById('bill-preview-wrapper');
+            if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderAllMonthlyBillsArchive() {
+            const tbody = document.getElementById('all-bills-archive-body');
+            if (!tbody) return;
+
+            const search = (document.getElementById('archive-bill-search')?.value || '').trim().toLowerCase();
+            const filterMonth = document.getElementById('archive-bill-month')?.value || '';
+            const filterType = document.getElementById('archive-bill-type')?.value || 'ALL';
+
+            // Collect all (customerId, monthStr) pairs that have entries
+            const pairsMap = new Map();
+            entries.forEach(e => {
+                if (!e.date || e.date.length < 7) return;
+                const monthStr = e.date.slice(0, 7);
+                if (filterMonth && monthStr !== filterMonth) return;
+                const key = `${e.customerId}__${monthStr}`;
+                if (!pairsMap.has(key)) {
+                    pairsMap.set(key, { customerId: e.customerId, monthStr });
+                }
+            });
+
+            const rows = [];
+            pairsMap.forEach(({ customerId, monthStr }) => {
+                const cust = customers.find(c => c.id === customerId);
+                if (!cust) return;
+                const isGst = cust.gstType === 'GST';
+                if (filterType === 'GST' && !isGst) return;
+                if (filterType === 'NON_GST' && isGst) return;
+
+                const hay = [
+                    cust.custNo || '',
+                    cust.name || '',
+                    cust.contact || '',
+                    cust.phone || '',
+                    cust.email || ''
+                ].join(' ').toLowerCase();
+
+                if (search && !hay.includes(search)) return;
+
+                const monthEntries = entries.filter(e => e.customerId === customerId && e.date.startsWith(monthStr));
+                const subtotal = monthEntries.reduce((s, e) => s + (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0), 0);
+                const monthBillTotal = isGst ? subtotal * 1.18 : subtotal;
+
+                const [y, m] = monthStr.split('-').map(Number);
+                const prevDate = new Date(y, m - 2, 1);
+                const prevMonthStr = `${prevMonthYear(y, m)}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+                const prevPending = getCustomerLedger(customerId, prevMonthStr).netBalance;
+                const monthPaid = payments
+                    .filter(p => p.customerId === customerId && p.date.startsWith(monthStr))
+                    .reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+                const netPayable = prevPending + monthBillTotal - monthPaid;
+
+                rows.push({
+                    cust,
+                    monthStr,
+                    isGst,
+                    monthBillTotal,
+                    netPayable
+                });
+            });
+
+            rows.sort((a, b) => b.monthStr.localeCompare(a.monthStr) || (a.cust.custNo || '').localeCompare(b.cust.custNo || ''));
+
+            tbody.innerHTML = '';
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">કોઈ Monthly Bill મળ્યું નથી.</td></tr>`;
+                return;
+            }
+
+            rows.forEach(r => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-3 px-4 font-mono font-extrabold text-sky-900 whitespace-nowrap">${r.cust.custNo || '-'}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${formatMonthName(r.monthStr)}</td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-900">${r.cust.name}</p>
+                            ${r.cust.contact ? `<p class="text-xs text-slate-500">${r.cust.contact}</p>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${r.cust.phone || '-'}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.isGst ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}">
+                                ${r.isGst ? 'GST' : 'Non-GST'}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">₹${r.monthBillTotal.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold ${r.netPayable > 0 ? 'text-amber-700' : 'text-emerald-700'} whitespace-nowrap">₹${r.netPayable.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="openBillFromArchive('${r.cust.id}', '${r.monthStr}')" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">👁️ Open Bill</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
         function prevMonthYear(y, m) {
             return m === 1 ? y - 1 : y;
         }
@@ -3051,6 +3251,7 @@
                    `--------------------------------\n` +
                    `Invoice No: *${b.invNum}*\n` +
                    `Billing Month: *${b.monthLabel}*\n` +
+                   `Customer No: *${b.cust.custNo || '-'}*\n` +
                    `Customer: *${b.cust.name}*\n` +
                    `${b.isGst && b.cust.gstin ? `Customer GSTIN: ${b.cust.gstin}\n` : ''}` +
                    `--------------------------------\n` +
@@ -3098,7 +3299,6 @@
         async function captureA4InvoiceCanvas() {
             const invoiceEl = document.getElementById('printable-invoice');
             if (!invoiceEl || typeof html2canvas === 'undefined') return null;
-            // Capture exact 794px x 1123px (210mm x 297mm @ 96dpi) at 2x scale for crisp A4 output
             return await html2canvas(invoiceEl, {
                 scale: 2,
                 width: 794,
@@ -3123,7 +3323,6 @@
             lastGeneratedBillDataUrl = dataUrl;
             lastGeneratedBillFileName = fileName;
 
-            // 1. Trigger direct download on PC/Chrome
             try {
                 const link = document.createElement('a');
                 link.download = fileName;
@@ -3133,7 +3332,6 @@
                 document.body.removeChild(link);
             } catch (e) {}
 
-            // 2. Open A4 Bill Preview & Mobile Share/Save Modal
             const modal = document.getElementById('bill-image-modal');
             const imgEl = document.getElementById('bill-image-preview-img');
             const fnEl = document.getElementById('bill-image-filename');
@@ -3177,7 +3375,6 @@
                 ? `${currentBillSummary.invNum}_${currentBillSummary.cust.name.replace(/\s+/g, '_')}_A4.pdf`
                 : 'Monthly_Bill_A4.pdf';
 
-            // 1. Try Mobile Native Share Sheet first (works inside Android APK to Save to Files / Drive / Send WhatsApp PDF!)
             try {
                 const pdfBlob = pdf.output('blob');
                 const pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
@@ -3193,7 +3390,6 @@
                 console.warn('Mobile PDF share fallback:', shareErr);
             }
 
-            // 2. Direct Download on PC & Mobile Chrome
             pdf.save(pdfFileName);
             showToast(`📄 ${pdfFileName} (A4 Size) ડાઉનલોડ થઈ ગયું!`);
         }
@@ -3229,7 +3425,6 @@
             const invoiceEl = document.getElementById('printable-invoice');
             if (!invoiceEl) return;
 
-            // Direct native print on the current window (Automatically triggers Android Wi-Fi / Bluetooth Print Service & PC A4 Print!)
             closeBillImageModal();
             closeAppMenu();
             showToast('🖨️ Wi-Fi / Bluetooth A4 Print ખૂલી રહ્યું છે...', 'info');
@@ -3237,6 +3432,7 @@
                 window.print();
             }, 250);
         }
+
         let lastFallbackExportData = { contentStr: '', fileName: 'backup.json', mimeType: 'application/json' };
 
         async function shareFallbackFileMobile() {
@@ -3257,14 +3453,11 @@
             } catch (err) {
                 console.warn('Mobile file share error:', err);
             }
-            // Fallback: copy text automatically if WebView blocks file sharing
             copyFallbackExportText();
         }
 
         function triggerUniversalFileDownload(contentStr, fileName, mimeType, titleLabel) {
             lastFallbackExportData = { contentStr, fileName, mimeType };
-
-            // 1. Trigger standard Blob download (Works on PC Chrome/Edge/Firefox & Mobile Chrome)
             try {
                 const blob = new Blob([contentStr], { type: mimeType });
                 const url = URL.createObjectURL(blob);
@@ -3281,10 +3474,51 @@
             } catch (err) {
                 console.warn('Blob download fallback:', err);
             }
-
-            // 2. Open Export Modal with Mobile Native Share/Save + Copy button (Works inside Android WebView APK)
             openExportFallbackModal(contentStr, fileName, mimeType, titleLabel);
             showToast(`📥 ${titleLabel} તૈયાર છે! ફોનમાં Save/Share અથવા Copy દબાવો.`);
+        }
+
+        function openExportFallbackModal(contentStr, fileName, mimeType, titleLabel) {
+            const modal = document.getElementById('export-fallback-modal');
+            const titleEl = document.getElementById('export-fallback-title');
+            const fileEl = document.getElementById('export-fallback-filename');
+            const textEl = document.getElementById('export-fallback-text');
+            const linkEl = document.getElementById('export-fallback-data-link');
+
+            if (!modal) return;
+            if (titleEl) titleEl.textContent = `📥 ${titleLabel}`;
+            if (fileEl) fileEl.textContent = fileName;
+            if (textEl) textEl.value = contentStr;
+
+            if (linkEl) {
+                const baseMime = mimeType.split(';')[0];
+                linkEl.href = `data:${baseMime};charset=utf-8,` + encodeURIComponent(contentStr);
+                linkEl.setAttribute('download', fileName);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExportFallbackModal() {
+            const modal = document.getElementById('export-fallback-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function copyFallbackExportText() {
+            const textEl = document.getElementById('export-fallback-text');
+            if (!textEl) return;
+            textEl.select();
+            textEl.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 બધો ડેટા Copy થઈ ગયો! હવે WhatsApp કે Notes માં Paste કરી શકો છો.');
+            } catch (e) {
+                showToast('Copy કરવા માટે બોક્સમાંથી Select All કરી Copy દબાવો.', 'info');
+            }
         }
 
         function savePayment(e) {
@@ -3321,7 +3555,7 @@
             if (cust) {
                 const ledger = getCustomerLedger(customerId);
                 const msg = `*✅ Payment Receipt - ${plantProfile.name || 'Priya Mineral Water'}*\n` +
-                            `Customer: *${cust.name}*\n` +
+                            `Customer: *${cust.name}* (${cust.custNo || ''})\n` +
                             `Date: ${formatDisplayDate(date)}\n` +
                             `Amount Received: *₹${amount.toFixed(2)}* (${mode})\n` +
                             `${note ? `Note: ${note}\n` : ''}` +
@@ -3362,7 +3596,7 @@
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 text-slate-600">${formatDisplayDate(p.date)}</td>
-                        <td class="py-3 px-4 font-bold text-slate-800">${cust ? cust.name : 'Unknown'}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${cust ? `${cust.custNo ? cust.custNo + ' - ' : ''}${cust.name}` : 'Unknown'}</td>
                         <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-medium">${p.mode}</span></td>
                         <td class="py-3 px-4 text-slate-500 text-xs">${p.note || '-'}</td>
                         <td class="py-3 px-4 font-bold text-emerald-700">₹${(parseFloat(p.amount) || 0).toFixed(2)}</td>
@@ -3840,7 +4074,7 @@
                 handleRoleToggle();
                 return;
             }
-            const headers = ['Date', 'Customer Name', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
+            const headers = ['Date', 'Customer No', 'Customer Name', 'GST Type', 'Customer GSTIN', 'Water Type', 'Quantity', 'Rate (₹)', 'Base Amount (₹)', 'GST 18% (₹)', 'Total Amount (₹)'];
             const rows = entries.map(e => {
                 const cust = customers.find(c => c.id === e.customerId);
                 const base = (parseFloat(e.qty) || 0) * (parseFloat(e.rate) || 0);
@@ -3848,6 +4082,7 @@
                 const gstAmt = isGst ? base * 0.18 : 0;
                 return [
                     e.date,
+                    cust?.custNo || '',
                     cust ? cust.name : 'Unknown',
                     isGst ? 'GST' : 'Non-GST',
                     cust ? (cust.gstin || '') : '',
@@ -3865,73 +4100,6 @@
                 .join('\n');
 
             triggerUniversalFileDownload(csvContent, `Priya_Mineral_Water_Report_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;', 'Full Excel Report (.CSV)');
-        }
-
-        function triggerUniversalFileDownload(contentStr, fileName, mimeType, titleLabel) {
-            // 1. Trigger standard Blob download (Works on PC Chrome/Edge/Firefox & Mobile Chrome)
-            try {
-                const blob = new Blob([contentStr], { type: mimeType });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = url;
-                a.setAttribute('download', fileName);
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    if (a.parentNode) document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 2500);
-            } catch (err) {
-                console.warn('Blob download fallback:', err);
-            }
-
-            // 2. Also open Export Modal with Data-URI Direct Download + Copy button (100% works inside Android WebView APK)
-            openExportFallbackModal(contentStr, fileName, mimeType, titleLabel);
-            showToast(`📥 ${titleLabel} તૈયાર છે! (Downloads ફોલ્ડર અથવા નીચેથી Save/Copy કરો)`);
-        }
-
-        function openExportFallbackModal(contentStr, fileName, mimeType, titleLabel) {
-            const modal = document.getElementById('export-fallback-modal');
-            const titleEl = document.getElementById('export-fallback-title');
-            const fileEl = document.getElementById('export-fallback-filename');
-            const textEl = document.getElementById('export-fallback-text');
-            const linkEl = document.getElementById('export-fallback-data-link');
-
-            if (!modal) return;
-            if (titleEl) titleEl.textContent = `📥 ${titleLabel}`;
-            if (fileEl) fileEl.textContent = fileName;
-            if (textEl) textEl.value = contentStr;
-
-            if (linkEl) {
-                const baseMime = mimeType.split(';')[0];
-                linkEl.href = `data:${baseMime};charset=utf-8,` + encodeURIComponent(contentStr);
-                linkEl.setAttribute('download', fileName);
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeExportFallbackModal() {
-            const modal = document.getElementById('export-fallback-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function copyFallbackExportText() {
-            const textEl = document.getElementById('export-fallback-text');
-            if (!textEl) return;
-            textEl.select();
-            textEl.setSelectionRange(0, 999999);
-            try {
-                document.execCommand('copy');
-                showToast('📋 બધો ડેટા Copy થઈ ગયો! હવે WhatsApp કે Notes માં Paste કરી શકો છો.');
-            } catch (e) {
-                showToast('Copy કરવા માટે બોક્સમાંથી Select All કરી Copy દબાવો.', 'info');
-            }
         }
 
         function downloadBackup() {
@@ -3982,6 +4150,7 @@
         }
 
         window.refreshAllViews = function() {
+            ensureCustomerNumbers();
             updateHeaderBranding();
             updateDashboardStats();
             renderDailyEntryBoard();
@@ -3991,6 +4160,7 @@
             renderCustomersTable();
             populateCustomerSelects();
             generateMonthlyBill();
+            renderAllMonthlyBillsArchive();
             renderPaymentsTable();
             renderExpensesTable();
             renderOwnerHisab();
@@ -4011,6 +4181,7 @@
             const billDateEl = document.getElementById('bill-date-input');
             const hisabMonthEl = document.getElementById('hisab-month-input');
             const hisabDayEl = document.getElementById('hisab-day-input');
+            const custNoEl = document.getElementById('cust-number');
 
             if (entryDateEl) entryDateEl.value = today;
             if (payDateEl) payDateEl.value = today;
@@ -4021,6 +4192,7 @@
             if (billDateEl) billDateEl.value = today;
             if (hisabMonthEl) hisabMonthEl.value = currentMonth;
             if (hisabDayEl) hisabDayEl.value = today;
+            if (custNoEl && !custNoEl.value) custNoEl.value = getNextCustomerNumber();
 
             applyRoleUI();
             switchTab('daily');
