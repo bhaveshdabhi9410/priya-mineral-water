@@ -110,6 +110,56 @@
         </div>
     </div>
 
+    <!-- Quick Add Temporary Customer Modal (Only Name + Rate Required) -->
+    <div id="temp-customer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">⏳</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Add Temporary Customer</h3>
+                        <p class="text-[11px] text-slate-500">1–2 મહિનાના કામચલાઉ ગ્રાહક ફક્ત નામથી ઉમેરો (મોબાઈલ જરૂરી નથી)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTempCustomerModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+            </div>
+            <form onsubmit="saveQuickTempCustomer(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Site Name (નામ) *</label>
+                    <input type="text" id="temp-cust-name" required placeholder="e.g., Construction Site / Function / Rameshbhai" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 bg-purple-50/30 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supply Type (પ્રકાર)</label>
+                        <select id="temp-cust-supply" onchange="toggleTempRateFields()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none">
+                            <option value="JAR">20L Jar (જાર)</option>
+                            <option value="LITRE">Litre (લિટર)</option>
+                            <option value="BOTH">Both (બંને)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile (Optional / વૈકલ્પિક)</label>
+                        <input type="tel" id="temp-cust-phone" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div id="temp-jar-rate-box">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate / 20L Jar (₹)</label>
+                        <input type="number" step="0.5" id="temp-cust-rate-jar" value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none">
+                    </div>
+                    <div id="temp-lit-rate-box" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate / Litre (₹)</label>
+                        <input type="number" step="0.5" id="temp-cust-rate-lit" value="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeTempCustomerModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow transition">✅ Add Temporary Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Edit Daily Water Entry Modal (Without Deleting) -->
     <div id="edit-entry-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
@@ -214,7 +264,7 @@
         </div>
     </div>
 
-    <!-- Universal File Download / Copy Fallback Modal (Works in All Android Apps & Browsers) -->
+    <!-- Universal File Download / Copy Fallback Modal -->
     <div id="export-fallback-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -235,7 +285,7 @@
         </div>
     </div>
 
-    <!-- Bill Image & A4 PDF View, Save & Share Modal (Works in Mobile App & PC) -->
+    <!-- Bill Image & A4 PDF View, Save & Share Modal -->
     <div id="bill-image-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-100 my-auto space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -310,7 +360,7 @@
                             </button>
                             <button onclick="selectMenuTab('history')" id="tab-history" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>📜</span>
-                                <span>All History & Report (બધી એન્ટ્રી)</span>
+                                <span>All History & Report (તારીખ મુજબ હિસ્ટ્રી)</span>
                             </button>
                             <button onclick="selectMenuTab('cashsale')" id="tab-cashsale" class="nav-tab w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
                                 <span>💵</span>
@@ -346,7 +396,7 @@
                             </button>
                         </div>
 
-                        <!-- Backup & Restore Tools (Accessible on Mobile App & PC) -->
+                        <!-- Backup & Restore Tools -->
                         <div class="border-t border-slate-100 mt-1 pt-2 px-3 pb-2 bg-slate-50/90 space-y-1.5">
                             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-1">💾 Mobile & PC Backup / Restore</p>
                             <div class="grid grid-cols-2 gap-1.5">
@@ -457,6 +507,10 @@
                             <label for="entry-date" class="text-xs font-semibold text-sky-900">Date:</label>
                             <input type="date" id="entry-date" onchange="renderDailyEntryBoard(); renderTodayEntriesTable();" class="bg-transparent text-xs sm:text-sm font-bold text-sky-800 focus:outline-none">
                         </div>
+                        <button type="button" onclick="openTempCustomerModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shadow-sm transition">
+                            <span>⏳</span>
+                            <span>+ Temp Customer</span>
+                        </button>
                         <button type="button" onclick="openBackdateEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
                             <span>📅</span>
                             <span>+ Past Date Entry</span>
@@ -489,7 +543,7 @@
                     </div>
                     <button onclick="switchTab('history')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">
                         <span>📜</span>
-                        <span>All History & Report (બધી એન્ટ્રી જુઓ)</span>
+                        <span>All History & Report (તારીખ મુજબ જુઓ)</span>
                     </button>
                 </div>
                 <div class="overflow-x-auto">
@@ -510,15 +564,15 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- TAB: ALL HISTORY & REPORT DOWNLOAD         -->
-        <!-- ========================================== -->
+        <!-- ======================================================= -->
+        <!-- TAB: ALL HISTORY & REPORT DOWNLOAD (DATE-WISE GROUPED)  -->
+        <!-- ======================================================= -->
         <section id="view-history" class="hidden space-y-6">
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
                     <div>
-                        <h2 class="text-lg font-extrabold text-slate-900">📜 All Supply History & Report Download (બધી એન્ટ્રી અને રિપોર્ટ)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">અહીંથી બધી જૂની-નવી એન્ટ્રી જોઈ શકાય છે, Edit કરી શકાય છે અને Last 7 Days, 15 Days, Month કે Custom તારીખનો રિપોર્ટ ડાઉનલોડ કરી શકાય છે.</p>
+                        <h2 class="text-lg font-extrabold text-slate-900">📜 Date-Wise Supply History & Report (તારીખ મુજબ વેચાણ હિસ્ટ્રી)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">કઈ તારીખે કેટલું વેચાણ થયું તે અલગ-અલગ તારીખ મુજબ જુઓ, Edit કરો અને Last 7 Days, 15 Days, Month કે Custom તારીખનો Excel રિપોર્ટ ડાઉનલોડ કરો.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
                         <button type="button" onclick="openBackdateEntryModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
@@ -527,6 +581,164 @@
                         </button>
                         <button onclick="switchTab('daily')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                             ← Back to Daily Entry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset & Custom Date Filter Bar -->
+                <div class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-4 mb-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold text-sky-950 uppercase mr-1">Filter Period:</span>
+                            <button type="button" id="hist-preset-ALL" onclick="setHistoryPreset('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-700 text-white shadow-sm transition">All Time (બધી)</button>
+                            <button type="button" id="hist-preset-7D" onclick="setHistoryPreset('7D')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">Last 7 Days</button>
+                            <button type="button" id="hist-preset-15D" onclick="setHistoryPreset('15D')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">Last 15 Days</button>
+                            <button type="button" id="hist-preset-MONTH" onclick="setHistoryPreset('MONTH')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">This Month</button>
+                            <button type="button" id="hist-preset-CUSTOM" onclick="setHistoryPreset('CUSTOM')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">📅 Custom Date</button>
+                        </div>
+
+                        <button type="button" onclick="downloadHistoryReportCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                            <span>📥</span>
+                            <span>Download Report (.CSV)</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sky-200/60">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">From Date (કઈ તારીખથી)</label>
+                            <input type="date" id="hist-from-date" onchange="onCustomHistoryDateChange()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">To Date (કઈ તારીખ સુધી)</label>
+                            <input type="date" id="hist-to-date" onchange="onCustomHistoryDateChange()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Filter by Customer (ગ્રાહક મુજબ)</label>
+                            <select id="hist-customer-filter" onchange="renderAllHistoryTable()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none">
+                                <option value="">All Customers (બધા ગ્રાહકો)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtered Summary Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Total Entries</p>
+                        <p id="hist-stat-count" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+                        <p class="text-[11px] font-bold text-blue-800 uppercase">Total 20L Jars</p>
+                        <p id="hist-stat-jars" class="text-xl font-extrabold text-blue-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3">
+                        <p class="text-[11px] font-bold text-teal-800 uppercase">Total Litres</p>
+                        <p id="hist-stat-litres" class="text-xl font-extrabold text-teal-700 mt-0.5">0 L</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                        <p class="text-[11px] font-bold text-emerald-800 uppercase">Total Bill Value</p>
+                        <p id="hist-stat-amount" class="text-xl font-extrabold text-emerald-700 mt-0.5">₹0.00</p>
+                    </div>
+                </div>
+
+                <!-- Date-Wise Grouped History Container -->
+                <div id="date-wise-history-container" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: PLANT CASH SALE REGISTER              -->
+        <!-- ========================================== -->
+        <section id="view-cashsale" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">💵 Plant Cash Sale Register (પ્લાન્ટ પર રોકડ વેચાણ)</h2>
+                        <p class="text-xs text-slate-500">પ્લાન્ટ પરથી રોકડા પૈસા આપીને પાણી (જાર અથવા છૂટક લિટર) લઈ જતા ગ્રાહકોનો હિસાબ.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-emerald-700">Today's Cash</p>
+                            <p id="cash-reg-today" class="text-lg font-extrabold text-emerald-800">₹0.00</p>
+                        </div>
+                        <div class="admin-only-el hidden bg-sky-50 border border-sky-200 px-4 py-2 rounded-xl text-right">
+                            <p class="text-[10px] font-bold uppercase text-sky-700">All-Time Cash</p>
+                            <p id="cash-reg-all" class="text-lg font-extrabold text-sky-900">₹0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveFullCashSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date (તારીખ) *</label>
+                        <input type="date" id="full-cash-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Water Type (પ્રકાર) *</label>
+                        <select id="full-cash-type" onchange="calcFullCashAmount()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
+                            <option value="JAR">20L Water Jar (જાર)</option>
+                            <option value="LITRE">Chhutak Litre (લિટર)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity (જથ્થો) *</label>
+                        <input type="number" step="0.5" min="0.5" id="full-cash-qty" oninput="calcFullCashAmount()" placeholder="e.g., 5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹ ભાવ) *</label>
+                        <input type="number" step="0.5" min="0" id="full-cash-rate" oninput="calcFullCashAmount()" value="20" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Cash (₹ રોકડ) *</label>
+                        <input type="number" step="0.5" min="1" id="full-cash-amount" placeholder="₹0" required class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-400 bg-emerald-100/80 text-sm font-extrabold text-emerald-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                            + Add Cash Sale
+                        </button>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-6">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Note (Optional - દા.ત. લગ્ન પ્રસંગ / કાઉન્ટર ગ્રાહક)</label>
+                        <input type="text" id="full-cash-note" placeholder="e.g., Walk-in customer 5 jars cash" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none">
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                <th class="py-3 px-4 rounded-tl-xl">Date</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Qty</th>
+                                <th class="py-3 px-4">Rate (₹)</th>
+                                <th class="py-3 px-4">Note</th>
+                                <th class="py-3 px-4">Cash Received (₹)</th>
+                                <th class="py-3 px-4 text-right rounded-tr-xl">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cash-sales-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB: ALL CUSTOMERS LIST (SEPARATE SCREEN)  -->
+        <!-- ========================================== -->
+        <section id="view-customerlist" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">All Customers & Companies List (બધા ગ્રાહકોની યાદી)</h2>
+                        <p class="text-xs text-slate-500">Permanent અને Temporary ગ્રાહકોની યાદી, ભાવ અને કુલ બાકી રકમ.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="🔍 Cust No, name, mobile..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button type="button" onclick="openTempCustomerModal()" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm transition">
+                            ⏳ + Temp Customer
+                        </button>
+                        <button onclick="switchTab('customers')" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">
+                            ➕ Add New Customer
                         </button>
                     </div>
                 </div>
@@ -557,7 +769,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
                     <div>
                         <h2 id="customer-form-title" class="text-lg font-bold text-slate-800">Add New Customer / Company (નવો ગ્રાહક ઉમેરો)</h2>
-                        <p class="text-xs text-slate-500">દરેક ગ્રાહકનો Customer Number, અલગ ભાવ (Rate), GST નંબર, Email અને WhatsApp નંબર સેટ કરો.</p>
+                        <p class="text-xs text-slate-500">Permanent ગ્રાહક માટે મોબાઈલ જરૂરી છે, જ્યારે Temporary (1–2 મહિના) ગ્રાહક ફક્ત નામથી સેવ થઈ જશે.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="downloadCustomerExcelForm()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
@@ -577,6 +789,14 @@
                     <input type="hidden" id="cust-id">
 
                     <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Category (પ્રકાર) *</label>
+                        <select id="cust-category" onchange="onCustomerCategoryChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/40 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="PERMANENT">🏢 Permanent (કાયમી ગ્રાહક)</option>
+                            <option value="TEMPORARY">⏳ Temporary (1–2 મહિના - ફક્ત નામ)</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Customer No (ગ્રાહક નંબર)</label>
                         <input type="text" id="cust-number" placeholder="Auto: CUST-001" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-mono font-bold text-sky-900 uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
@@ -592,7 +812,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Mobile Number (મોબાઈલ) *</label>
+                        <label id="cust-phone-label" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Mobile Number (મોબાઈલ) *</label>
                         <input type="tel" id="cust-phone" required placeholder="e.g., 9825012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
@@ -663,7 +883,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <h2 class="text-lg font-bold text-slate-800">Generate Monthly Bill (માસિક બિલ બનાવો અને મોકલો)</h2>
                     <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-                        Automatic GST / Non-GST + Customer No
+                        Permanent & Temporary Customers + Customer No
                     </span>
                 </div>
 
@@ -1607,7 +1827,7 @@
 
             const tabLabels = {
                 daily: '📝 Daily Entry (રોજની એન્ટ્રી)',
-                history: '📜 All History & Report (બધી એન્ટ્રી)',
+                history: '📜 All History & Report (તારીખ મુજબ હિસ્ટ્રી)',
                 cashsale: '💵 Plant Cash Sale (રોકડ વેચાણ)',
                 customerlist: '📋 All Customers List (ગ્રાહક યાદી)',
                 customers: '➕ Add / Edit Customer (નવો ગ્રાહક)',
@@ -1654,6 +1874,7 @@
                 if (numEl && !document.getElementById('cust-id')?.value) {
                     numEl.value = getNextCustomerNumber();
                 }
+                onCustomerCategoryChange();
             } else if (tabName === 'billing') {
                 populateCustomerSelects();
                 generateMonthlyBill();
@@ -1874,6 +2095,102 @@
             });
         }
 
+        // Quick Temporary Customer Modal Functions
+        function openTempCustomerModal() {
+            const nameEl = document.getElementById('temp-cust-name');
+            const phoneEl = document.getElementById('temp-cust-phone');
+            const supplyEl = document.getElementById('temp-cust-supply');
+            if (nameEl) nameEl.value = '';
+            if (phoneEl) phoneEl.value = '';
+            if (supplyEl) supplyEl.value = 'JAR';
+            toggleTempRateFields();
+            const modal = document.getElementById('temp-customer-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => nameEl && nameEl.focus(), 100);
+            }
+        }
+
+        function closeTempCustomerModal() {
+            const modal = document.getElementById('temp-customer-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleTempRateFields() {
+            const supply = document.getElementById('temp-cust-supply')?.value || 'JAR';
+            const jarBox = document.getElementById('temp-jar-rate-box');
+            const litBox = document.getElementById('temp-lit-rate-box');
+            if (!jarBox || !litBox) return;
+            if (supply === 'JAR') {
+                jarBox.classList.remove('hidden');
+                litBox.classList.add('hidden');
+            } else if (supply === 'LITRE') {
+                jarBox.classList.add('hidden');
+                litBox.classList.remove('hidden');
+            } else {
+                jarBox.classList.remove('hidden');
+                litBox.classList.remove('hidden');
+            }
+        }
+
+        function saveQuickTempCustomer(e) {
+            e.preventDefault();
+            const name = (document.getElementById('temp-cust-name')?.value || '').trim();
+            const supplyType = document.getElementById('temp-cust-supply')?.value || 'JAR';
+            const phone = (document.getElementById('temp-cust-phone')?.value || '').trim();
+            const rateJar = parseFloat(document.getElementById('temp-cust-rate-jar')?.value) || 25;
+            const rateLitre = parseFloat(document.getElementById('temp-cust-rate-lit')?.value) || 2;
+
+            if (!name) {
+                showToast('કૃપા કરીને ગ્રાહકનું નામ નાખો!', 'error');
+                return;
+            }
+
+            const custNo = getNextCustomerNumber();
+            customers.push({
+                id: 'cust_' + Date.now(),
+                custNo,
+                customerCategory: 'TEMPORARY',
+                name,
+                contact: '',
+                phone,
+                email: '',
+                gstType: 'NON_GST',
+                gstin: '',
+                supplyType,
+                rateJar,
+                rateLitre,
+                openingBal: 0,
+                address: 'Temporary Customer'
+            });
+
+            persistData();
+            closeTempCustomerModal();
+            window.refreshAllViews();
+            showToast(`⏳ Temporary ગ્રાહક "${name}" (${custNo}) ઉમેરાઈ ગયો!`);
+        }
+
+        function onCustomerCategoryChange() {
+            const cat = document.getElementById('cust-category')?.value || 'PERMANENT';
+            const phoneEl = document.getElementById('cust-phone');
+            const labelEl = document.getElementById('cust-phone-label');
+            if (!phoneEl || !labelEl) return;
+
+            if (cat === 'TEMPORARY') {
+                phoneEl.required = false;
+                phoneEl.placeholder = 'Optional (મોબાઈલ જરૂરી નથી)';
+                labelEl.textContent = 'Mobile Number (Optional / વૈકલ્પિક)';
+            } else {
+                phoneEl.required = true;
+                phoneEl.placeholder = 'e.g., 9825012345';
+                labelEl.textContent = 'WhatsApp Mobile Number (મોબાઈલ) *';
+            }
+        }
+
         function toggleGstInput() {
             const type = document.getElementById('cust-gst-type').value;
             const wrapper = document.getElementById('gst-number-wrapper');
@@ -1907,6 +2224,7 @@
                 return;
             }
 
+            const customerCategory = document.getElementById('cust-category')?.value || 'PERMANENT';
             const custNoInput = (document.getElementById('cust-number')?.value || '').trim().toUpperCase();
             const name = document.getElementById('cust-name').value.trim();
             const contact = document.getElementById('cust-contact').value.trim();
@@ -1920,8 +2238,12 @@
             const openingBal = parseFloat(document.getElementById('cust-opening-bal').value) || 0;
             const address = document.getElementById('cust-address').value.trim();
 
-            if (!name || !phone) {
-                showToast('કૃપા કરીને ગ્રાહકનું નામ અને મોબાઈલ નંબર નાખો!', 'error');
+            if (!name) {
+                showToast('કૃપા કરીને ગ્રાહકનું નામ નાખો!', 'error');
+                return;
+            }
+            if (customerCategory === 'PERMANENT' && !phone) {
+                showToast('Permanent ગ્રાહક માટે મોબાઈલ નંબર જરૂરી છે (અથવા Temporary પસંદ કરો)!', 'error');
                 return;
             }
 
@@ -1930,12 +2252,13 @@
             if (id) {
                 const idx = customers.findIndex(c => c.id === id);
                 if (idx !== -1) {
-                    customers[idx] = { ...customers[idx], custNo, name, contact, phone, email, gstType, gstin, supplyType, rateJar, rateLitre, openingBal, address };
+                    customers[idx] = { ...customers[idx], customerCategory, custNo, name, contact, phone, email, gstType, gstin, supplyType, rateJar, rateLitre, openingBal, address };
                     showToast('ગ્રાહકની વિગત અપડેટ થઈ ગઈ!');
                 }
             } else {
                 customers.push({
                     id: 'cust_' + Date.now(),
+                    customerCategory,
                     custNo,
                     name,
                     contact,
@@ -1967,10 +2290,11 @@
             if (!c) return;
 
             document.getElementById('cust-id').value = c.id;
+            document.getElementById('cust-category').value = c.customerCategory || 'PERMANENT';
             document.getElementById('cust-number').value = c.custNo || '';
             document.getElementById('cust-name').value = c.name;
             document.getElementById('cust-contact').value = c.contact || '';
-            document.getElementById('cust-phone').value = c.phone;
+            document.getElementById('cust-phone').value = c.phone || '';
             document.getElementById('cust-email').value = c.email || '';
             document.getElementById('cust-gst-type').value = c.gstType;
             document.getElementById('cust-gstin').value = c.gstin || '';
@@ -1980,6 +2304,7 @@
             document.getElementById('cust-opening-bal').value = c.openingBal || 0;
             document.getElementById('cust-address').value = c.address || '';
 
+            onCustomerCategoryChange();
             toggleGstInput();
             updateRateVisibility();
 
@@ -2006,10 +2331,12 @@
         function resetCustomerForm() {
             document.getElementById('customer-form').reset();
             document.getElementById('cust-id').value = '';
+            document.getElementById('cust-category').value = 'PERMANENT';
             document.getElementById('cust-number').value = getNextCustomerNumber();
             document.getElementById('cust-rate-jar').value = '25';
             document.getElementById('cust-rate-litre').value = '2';
             document.getElementById('cust-opening-bal').value = '0';
+            onCustomerCategoryChange();
             toggleGstInput();
             updateRateVisibility();
             document.getElementById('customer-form-title').textContent = 'Add New Customer / Company (નવો ગ્રાહક ઉમેરો)';
@@ -2102,12 +2429,12 @@
 
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCSVLine(lines[i]);
-                        if (cols.length < 4) continue;
+                        if (cols.length < 2) continue;
                         const custNo = (cols[0] || '').trim().toUpperCase();
                         const name = (cols[1] || '').trim();
                         const contact = (cols[2] || '').trim();
                         const phone = (cols[3] || '').trim();
-                        if (!name || !phone) continue;
+                        if (!name) continue;
 
                         const email = (cols[4] || '').trim();
                         const rawGstType = (cols[5] || 'NON_GST').toUpperCase();
@@ -2170,6 +2497,7 @@
                         } else {
                             customers.push({
                                 id: 'cust_' + Date.now() + '_' + i,
+                                customerCategory: phone ? 'PERMANENT' : 'TEMPORARY',
                                 custNo: custNo || getNextCustomerNumber(),
                                 name,
                                 contact,
@@ -2194,7 +2522,7 @@
                     } else if (skippedCount > 0) {
                         showToast(`ℹ️ બધા ${skippedCount} ગ્રાહકો પહેલેથી જ સેવ છે (કોઈ ડુપ્લિકેટ ઉમેરાયા નથી).`, 'info');
                     } else {
-                        showToast('⚠️ કોઈ નવો ગ્રાહક ઉમેરાયો નથી. Name અને Mobile તપાસો.', 'error');
+                        showToast('⚠️ કોઈ નવો ગ્રાહક ઉમેરાયો નથી.', 'error');
                     }
                 } catch (err) {
                     showToast('❌ Excel CSV વાંચવામાં ભૂલ આવી!', 'error');
@@ -2225,6 +2553,7 @@
 
             filtered.forEach(c => {
                 const ledger = getCustomerLedger(c.id);
+                const isTemp = c.customerCategory === 'TEMPORARY' || !c.phone;
                 let rateText = '';
                 if (c.supplyType === 'JAR') rateText = `20L Jar: ₹${c.rateJar}`;
                 else if (c.supplyType === 'LITRE') rateText = `Litre: ₹${c.rateLitre}`;
@@ -2232,13 +2561,16 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-sky-50/40 transition">
-                        <td class="py-3.5 px-4 font-mono font-extrabold text-sky-900 whitespace-nowrap">${c.custNo || '-'}</td>
+                        <td class="py-3.5 px-4 font-mono font-extrabold text-sky-900 whitespace-nowrap">
+                            ${c.custNo || '-'}
+                            ${isTemp ? '<span class="block mt-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold w-fit">⏳ Temp</span>' : ''}
+                        </td>
                         <td class="py-3.5 px-4">
                             <p class="font-bold text-slate-800">${c.name}</p>
                             <p class="text-xs text-slate-500">${c.contact ? c.contact + ' • ' : ''}${c.address || ''}</p>
                         </td>
                         <td class="py-3.5 px-4">
-                            <p class="font-medium text-slate-700">📞 ${c.phone}</p>
+                            <p class="font-medium text-slate-700">${c.phone ? '📞 ' + c.phone : '<span class="text-xs text-purple-700 font-semibold">No Mobile (Temp)</span>'}</p>
                             <p class="text-xs text-slate-500">${c.email || '-'}</p>
                         </td>
                         <td class="py-3.5 px-4">
@@ -2294,6 +2626,7 @@
                 const dayEntries = entries.filter(e => e.customerId === c.id && e.date === dateStr);
                 const todayJarTotal = dayEntries.filter(e => e.type === 'JAR').reduce((s, e) => s + (parseFloat(e.qty) || 0), 0);
                 const todayLitreTotal = dayEntries.filter(e => e.type === 'LITRE').reduce((s, e) => s + (parseFloat(e.qty) || 0), 0);
+                const isTemp = c.customerCategory === 'TEMPORARY' || !c.phone;
 
                 const showJar = c.supplyType === 'JAR' || c.supplyType === 'BOTH';
                 const showLitre = c.supplyType === 'LITRE' || c.supplyType === 'BOTH';
@@ -2305,9 +2638,10 @@
                                 <div>
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-extrabold">${c.custNo || ''}</span>
+                                        ${isTemp ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">⏳ Temp</span>' : ''}
                                         <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">📞 ${c.phone} ${c.gstType === 'GST' ? '• <span class="text-indigo-700 font-semibold">GST</span>' : ''}</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">${c.phone ? '📞 ' + c.phone : '⏳ Temporary Customer'} ${c.gstType === 'GST' ? '• <span class="text-indigo-700 font-semibold">GST</span>' : ''}</p>
                                 </div>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${todayJarTotal > 0 || todayLitreTotal > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/70 text-slate-600'}">
                                     ${todayJarTotal > 0 ? `${todayJarTotal} Jar ` : ''}${todayLitreTotal > 0 ? `${todayLitreTotal} L` : ''}${todayJarTotal === 0 && todayLitreTotal === 0 ? '0 Entry' : ''}
@@ -2342,10 +2676,11 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between">
-                            <span class="text-[11px] text-slate-500">Instant Delivery SMS:</span>
-                            <button onclick="sendDailyWhatsApp('${c.id}')" class="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition">
-                                <span>📲 WhatsApp SMS</span>
-                            </button>
+                            <span class="text-[11px] text-slate-500">${c.phone ? 'Instant Delivery SMS:' : 'Monthly Bill Available:'}</span>
+                            ${c.phone
+                                ? `<button onclick="sendDailyWhatsApp('${c.id}')" class="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition"><span>📲 WhatsApp SMS</span></button>`
+                                : `<button onclick="openBillFromArchive('${c.id}', '${getCurrentMonthStr()}'); switchTab('billing')" class="flex items-center gap-1 text-xs font-bold text-purple-700 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg border border-purple-200 transition"><span>🧾 Make Bill</span></button>`
+                            }
                         </div>
                     </div>
                 `;
@@ -2620,7 +2955,7 @@
                         <td class="py-3 px-4 font-bold text-slate-900">₹${amt.toFixed(2)}</td>
                         <td class="py-3 px-4 text-right space-x-2">
                             <button onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">✏️ Edit</button>
-                            <button onclick="sendDailyWhatsApp('${e.customerId}')" class="text-xs font-semibold text-emerald-700 hover:underline">WhatsApp</button>
+                            ${cust?.phone ? `<button onclick="sendDailyWhatsApp('${e.customerId}')" class="text-xs font-semibold text-emerald-700 hover:underline">WhatsApp</button>` : ''}
                             ${isAdminMode
                                 ? `<button onclick="deleteEntry('${e.id}')" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>`
                                 : ''
@@ -2708,9 +3043,10 @@
                 .sort((a, b) => b.date.localeCompare(a.date));
         }
 
+        // DATE-WISE GROUPED RENDERING FOR ALL HISTORY
         function renderAllHistoryTable() {
-            const tbody = document.getElementById('all-history-table-body');
-            if (!tbody) return;
+            const container = document.getElementById('date-wise-history-container');
+            if (!container) return;
 
             const list = getFilteredHistoryEntries();
             let totalJars = 0;
@@ -2733,40 +3069,91 @@
             if (lEl) lEl.textContent = `${totalLitres} L`;
             if (aEl) aEl.textContent = `₹${totalAmount.toFixed(2)}`;
 
-            tbody.innerHTML = '';
+            container.innerHTML = '';
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">પસંદ કરેલ તારીખ કે ગ્રાહક મુજબ કોઈ એન્ટ્રી મળી નથી.</td></tr>`;
+                container.innerHTML = `<div class="py-10 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">પસંદ કરેલ તારીખ કે ગ્રાહક મુજબ કોઈ એન્ટ્રી મળી નથી.</div>`;
                 return;
             }
 
+            // Group entries strictly by Date (YYYY-MM-DD)
+            const groupedByDate = new Map();
             list.forEach(e => {
-                const cust = customers.find(c => c.id === e.customerId);
-                const custName = cust ? cust.name : 'Unknown Customer';
-                const custNo = cust?.custNo || '';
-                const isGst = cust && cust.gstType === 'GST';
-                const totalWithGst = getEntryBilledAmount(e);
-                const unitLabel = e.type === 'JAR' ? '20L Jar' : 'Litre';
+                if (!groupedByDate.has(e.date)) groupedByDate.set(e.date, []);
+                groupedByDate.get(e.date).push(e);
+            });
 
-                tbody.innerHTML += `
-                    <tr class="hover:bg-sky-50/40 transition">
-                        <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${formatDisplayDate(e.date)}</td>
-                        <td class="py-3 px-4 font-bold text-slate-900">
-                            ${custNo ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-bold mr-1.5">${custNo}</span>` : ''}
-                            ${custName}
-                            ${isGst ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">GST</span>' : ''}
-                        </td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-semibold ${e.type === 'JAR' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${unitLabel}</span></td>
-                        <td class="py-3 px-4 font-extrabold text-slate-800">${e.qty}</td>
-                        <td class="py-3 px-4 text-slate-600">₹${e.rate}</td>
-                        <td class="py-3 px-4 font-extrabold text-emerald-700">₹${totalWithGst.toFixed(2)}</td>
-                        <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
-                            <button onclick="openEditEntryModal('${e.id}')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">✏️ Edit</button>
-                            ${isAdminMode
-                                ? `<button onclick="deleteEntry('${e.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Delete</button>`
-                                : ''
-                            }
-                        </td>
-                    </tr>
+            groupedByDate.forEach((dayEntries, dateKey) => {
+                let dayJars = 0;
+                let dayLitres = 0;
+                let dayTotalAmt = 0;
+
+                dayEntries.forEach(e => {
+                    const q = parseFloat(e.qty) || 0;
+                    if (e.type === 'JAR') dayJars += q;
+                    else dayLitres += q;
+                    dayTotalAmt += getEntryBilledAmount(e);
+                });
+
+                const rowsHtml = dayEntries.map(e => {
+                    const cust = customers.find(c => c.id === e.customerId);
+                    const custName = cust ? cust.name : 'Unknown Customer';
+                    const custNo = cust?.custNo || '';
+                    const isGst = cust && cust.gstType === 'GST';
+                    const totalWithGst = getEntryBilledAmount(e);
+                    const unitLabel = e.type === 'JAR' ? '20L Jar' : 'Litre';
+
+                    return `
+                        <tr class="hover:bg-sky-50/40 transition">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">
+                                ${custNo ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-mono font-bold mr-1.5">${custNo}</span>` : ''}
+                                ${custName}
+                                ${isGst ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">GST</span>' : ''}
+                            </td>
+                            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-semibold ${e.type === 'JAR' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${unitLabel}</span></td>
+                            <td class="py-2.5 px-4 font-extrabold text-slate-800">${e.qty}</td>
+                            <td class="py-2.5 px-4 text-slate-600">₹${e.rate}</td>
+                            <td class="py-2.5 px-4 font-extrabold text-emerald-700">₹${totalWithGst.toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-right space-x-2 whitespace-nowrap">
+                                <button onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">✏️ Edit</button>
+                                ${isAdminMode
+                                    ? `<button onclick="deleteEntry('${e.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Delete</button>`
+                                    : ''
+                                }
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML += `
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="bg-gradient-to-r from-sky-800 to-blue-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">📅</span>
+                                <span class="font-extrabold text-sm sm:text-base">Date: ${formatDisplayDate(dateKey)}</span>
+                                <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">${dayEntries.length} Entries</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                                ${dayJars > 0 ? `<span class="bg-blue-500/30 border border-blue-300/30 px-2.5 py-1 rounded-lg">🚰 ${dayJars} Jars</span>` : ''}
+                                ${dayLitres > 0 ? `<span class="bg-teal-500/30 border border-teal-300/30 px-2.5 py-1 rounded-lg">💧 ${dayLitres} Ltr</span>` : ''}
+                                <span class="bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg">Day Sale: ₹${dayTotalAmt.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto bg-white">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase bg-slate-50">
+                                        <th class="py-2.5 px-4">Cust No / Customer</th>
+                                        <th class="py-2.5 px-4">Type</th>
+                                        <th class="py-2.5 px-4">Quantity</th>
+                                        <th class="py-2.5 px-4">Rate (₹)</th>
+                                        <th class="py-2.5 px-4">Total (₹)</th>
+                                        <th class="py-2.5 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
                 `;
             });
         }
@@ -2813,6 +3200,10 @@
         function sendDailyWhatsApp(customerId) {
             const cust = customers.find(c => c.id === customerId);
             if (!cust) return;
+            if (!cust.phone) {
+                showToast('આ Temporary ગ્રાહકનો મોબાઈલ નંબર સેવ નથી!', 'info');
+                return;
+            }
 
             const dateStr = isAdminMode
                 ? (document.getElementById('entry-date')?.value || getTodayStr())
@@ -2952,7 +3343,7 @@
             if (custNoBadge) custNoBadge.textContent = cust.custNo || 'CUST-001';
             document.getElementById('inv-cust-contact').textContent = cust.contact ? `Attn: ${cust.contact}` : '';
             document.getElementById('inv-cust-address').textContent = cust.address || '';
-            document.getElementById('inv-cust-phone').textContent = `Mobile: ${cust.phone}`;
+            document.getElementById('inv-cust-phone').textContent = cust.phone ? `Mobile: ${cust.phone}` : '';
             document.getElementById('inv-cust-email').textContent = cust.email ? `Email: ${cust.email}` : '';
 
             const custGstBox = document.getElementById('inv-cust-gst-box');
@@ -3114,7 +3505,6 @@
             const filterMonth = document.getElementById('archive-bill-month')?.value || '';
             const filterType = document.getElementById('archive-bill-type')?.value || 'ALL';
 
-            // Collect all (customerId, monthStr) pairs that have entries
             const pairsMap = new Map();
             entries.forEach(e => {
                 if (!e.date || e.date.length < 7) return;
@@ -3183,7 +3573,7 @@
                             <p class="font-bold text-slate-900">${r.cust.name}</p>
                             ${r.cust.contact ? `<p class="text-xs text-slate-500">${r.cust.contact}</p>` : ''}
                         </td>
-                        <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${r.cust.phone || '-'}</td>
+                        <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${r.cust.phone || '<span class="text-xs text-purple-700 font-semibold">Temp</span>'}</td>
                         <td class="py-3 px-4 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.isGst ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}">
                                 ${r.isGst ? 'GST' : 'Non-GST'}
@@ -3241,6 +3631,10 @@
             if (!currentBillSummary) return;
             const text = buildMonthlyBillText(currentBillSummary);
             const waPhone = cleanPhoneForWhatsApp(currentBillSummary.cust.phone);
+            if (!waPhone) {
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                return;
+            }
             window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank');
         }
 
@@ -3522,7 +3916,7 @@
             window.refreshAllViews();
             showToast(`₹${amount} પેમેન્ટ જમા થઈ ગયું!`);
 
-            if (cust) {
+            if (cust && cust.phone) {
                 const ledger = getCustomerLedger(customerId);
                 const msg = `*✅ Payment Receipt - ${plantProfile.name || 'Priya Mineral Water'}*\n` +
                             `Customer: *${cust.name}* (${cust.custNo || ''})\n` +
