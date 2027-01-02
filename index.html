@@ -161,6 +161,59 @@
         </div>
     </div>
 
+    <!-- Add Backdate / Past Month Water Entry Modal -->
+    <div id="backdate-entry-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📅</span>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Add Past / Backdate Entry</h3>
+                        <p class="text-[11px] text-slate-500">પાછળના મહિનાની કે કોઈ પણ જૂની તારીખની રહી ગયેલ એન્ટ્રી ઉમેરો</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBackdateEntryModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+            </div>
+            <form onsubmit="saveBackdateEntry(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Select Customer / Company (ગ્રાહક પસંદ કરો) *</label>
+                    <select id="backdate-ent-customer" onchange="onBackdateCustomerOrTypeChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Past Date (જૂની તારીખ) *</label>
+                        <input type="date" id="backdate-ent-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 bg-sky-50/40 text-sm font-extrabold text-sky-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Water Type (પ્રકાર) *</label>
+                        <select id="backdate-ent-type" onchange="onBackdateCustomerOrTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none">
+                            <option value="JAR">20L Jar (જાર)</option>
+                            <option value="LITRE">Litre (લિટર)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity (જથ્થો) *</label>
+                        <input type="number" step="0.5" min="0.5" id="backdate-ent-qty" oninput="updateBackdateEntryPreview()" placeholder="e.g. 5" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 text-sm font-extrabold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹ ભાવ) *</label>
+                        <input type="number" step="0.5" min="0" id="backdate-ent-rate" oninput="updateBackdateEntryPreview()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none">
+                    </div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-900">Entry Base Amount:</span>
+                    <span id="backdate-ent-total-preview" class="text-base font-extrabold text-emerald-800">₹0.00</span>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeBackdateEntryModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">✅ Add Past Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Universal File Download / Copy Fallback Modal (Works in All Android Apps & Browsers) -->
     <div id="export-fallback-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
@@ -404,6 +457,10 @@
                             <label for="entry-date" class="text-xs font-semibold text-sky-900">Date:</label>
                             <input type="date" id="entry-date" onchange="renderDailyEntryBoard(); renderTodayEntriesTable();" class="bg-transparent text-xs sm:text-sm font-bold text-sky-800 focus:outline-none">
                         </div>
+                        <button type="button" onclick="openBackdateEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
+                            <span>📅</span>
+                            <span>+ Past Date Entry</span>
+                        </button>
                         <button onclick="switchTab('history')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">
                             <span>📜</span>
                             <span>All History</span>
@@ -463,190 +520,13 @@
                         <h2 class="text-lg font-extrabold text-slate-900">📜 All Supply History & Report Download (બધી એન્ટ્રી અને રિપોર્ટ)</h2>
                         <p class="text-xs text-slate-500 mt-0.5">અહીંથી બધી જૂની-નવી એન્ટ્રી જોઈ શકાય છે, Edit કરી શકાય છે અને Last 7 Days, 15 Days, Month કે Custom તારીખનો રિપોર્ટ ડાઉનલોડ કરી શકાય છે.</p>
                     </div>
-                    <button onclick="switchTab('daily')" class="self-start lg:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                        ← Back to Daily Entry
-                    </button>
-                </div>
-
-                <!-- Report Download & Period Filter Controls -->
-                <div class="bg-sky-50/70 border border-sky-200/90 rounded-2xl p-4 mb-5 space-y-4">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-extrabold text-sky-950 uppercase tracking-wide">1. Select Report Period (સમયગાળો પસંદ કરો)</p>
-                            <div class="flex flex-wrap items-center gap-2 mt-2">
-                                <button type="button" id="hist-preset-ALL" onclick="setHistoryPreset('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-700 text-white shadow-sm transition">
-                                    All Entries (બધી)
-                                </button>
-                                <button type="button" id="hist-preset-7D" onclick="setHistoryPreset('7D')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">
-                                    Last 7 Days (છેલ્લા 7 દિવસ)
-                                </button>
-                                <button type="button" id="hist-preset-15D" onclick="setHistoryPreset('15D')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">
-                                    Last 15 Days (છેલ્લા 15 દિવસ)
-                                </button>
-                                <button type="button" id="hist-preset-MONTH" onclick="setHistoryPreset('MONTH')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">
-                                    This Month (આ મહિનો)
-                                </button>
-                                <button type="button" id="hist-preset-CUSTOM" onclick="setHistoryPreset('CUSTOM')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-sky-100 transition">
-                                    📅 Custom Date (તારીખ મુજબ)
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="downloadHistoryReportCSV()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition">
-                                <span>📥 Download Excel Report (.CSV)</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Custom Date Range & Customer Filter Row -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-sky-200/70">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">From Date (કઈ તારીખથી)</label>
-                            <input type="date" id="hist-from-date" onchange="onCustomHistoryDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">To Date (કઈ તારીખ સુધી)</label>
-                            <input type="date" id="hist-to-date" onchange="onCustomHistoryDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Filter Customer (ગ્રાહક મુજબ)</label>
-                            <select id="hist-customer-filter" onchange="renderAllHistoryTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none">
-                                <option value="">All Customers (બધા ગ્રાહકો)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Filtered Summary Strip -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-slate-500">Total Entries</p>
-                        <p id="hist-stat-count" class="text-lg font-extrabold text-slate-800 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-blue-700">Total 20L Jars</p>
-                        <p id="hist-stat-jars" class="text-lg font-extrabold text-blue-800 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-teal-700">Total Litres</p>
-                        <p id="hist-stat-litres" class="text-lg font-extrabold text-teal-800 mt-0.5">0 L</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                        <p class="text-[10px] font-bold uppercase text-emerald-700">Total Amount (With GST)</p>
-                        <p id="hist-stat-amount" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0.00</p>
-                    </div>
-                </div>
-
-                <!-- All History Entries Table -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                                <th class="py-3 px-4 rounded-tl-xl">Date (તારીખ)</th>
-                                <th class="py-3 px-4">Cust No / Customer</th>
-                                <th class="py-3 px-4">Type</th>
-                                <th class="py-3 px-4">Qty</th>
-                                <th class="py-3 px-4">Rate (₹)</th>
-                                <th class="py-3 px-4">Total (₹)</th>
-                                <th class="py-3 px-4 text-right rounded-tr-xl">Edit / Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="all-history-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- TAB: PLANT COUNTER CASH SALE REGISTER      -->
-        <!-- ========================================== -->
-        <section id="view-cashsale" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">💵 Plant Counter Cash Sale (પ્લાન્ટ પર રોકડ વેચાણ હિસાબ)</h2>
-                        <p class="text-xs text-slate-500">પ્લાન્ટ પર રોકડેથી પાણી (છૂટક લિટર કે 20L જાર) વેચાણની વિગત અને કુલ રોકડ જમા.</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
-                            <p class="text-[10px] font-bold uppercase text-emerald-700">Today's Cash</p>
-                            <p id="cash-reg-today" class="text-lg font-extrabold text-emerald-700">₹0.00</p>
-                        </div>
-                        <div class="admin-only-el hidden bg-sky-50 border border-sky-200 px-4 py-2 rounded-xl text-right">
-                            <p class="text-[10px] font-bold uppercase text-sky-700">All-Time Cash</p>
-                            <p id="cash-reg-all" class="text-lg font-extrabold text-sky-800">₹0.00</p>
-                        </div>
-                    </div>
-                </div>
-
-                <form onsubmit="saveFullCashSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/80 mb-6">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date (તારીખ)</label>
-                        <input type="date" id="full-cash-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Water Type (પ્રકાર)</label>
-                        <select id="full-cash-type" onchange="calcFullCashAmount()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none">
-                            <option value="JAR">20L Jar (જાર)</option>
-                            <option value="LITRE">Chhutak Litre (લિટર)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity (જથ્થો)</label>
-                        <input type="number" step="0.5" min="0.5" id="full-cash-qty" oninput="calcFullCashAmount()" required placeholder="e.g., 5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹ ભાવ)</label>
-                        <input type="number" step="0.5" min="0" id="full-cash-rate" oninput="calcFullCashAmount()" value="20" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cash Received (₹)</label>
-                        <input type="number" step="0.5" min="1" id="full-cash-amount" required placeholder="₹100" class="w-full px-3 py-2.5 rounded-xl border border-emerald-400 bg-emerald-100/70 text-sm font-extrabold text-emerald-900 focus:outline-none">
-                    </div>
-                    <div>
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
-                            + Add Cash Sale
+                    <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                        <button type="button" onclick="openBackdateEntryModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
+                            <span>📅</span>
+                            <span>+ Past Date / Month Entry</span>
                         </button>
-                    </div>
-                    <div class="sm:col-span-2 lg:col-span-6">
-                        <input type="text" id="full-cash-note" placeholder="Optional Note (e.g., Walk-in Customer / Function Order)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none">
-                    </div>
-                </form>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                                <th class="py-3 px-4 rounded-tl-xl">Date</th>
-                                <th class="py-3 px-4">Type</th>
-                                <th class="py-3 px-4">Quantity</th>
-                                <th class="py-3 px-4">Rate (₹)</th>
-                                <th class="py-3 px-4">Note</th>
-                                <th class="py-3 px-4">Cash Amount (₹)</th>
-                                <th class="py-3 px-4 text-right rounded-tr-xl">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cash-sales-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- TAB: ALL CUSTOMERS & COMPANIES LIST        -->
-        <!-- ========================================== -->
-        <section id="view-customerlist" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-800">All Customers & Companies (બધા ગ્રાહકોની યાદી)</h3>
-                        <p class="text-xs text-slate-500">Customer Number, નામ, મોબાઈલ નંબર અથવા GST નંબરથી ગ્રાહક શોધો (Search).</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="🔍 CUST-001, name, mobile..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                        <button onclick="switchTab('customers')" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow transition">
-                            ➕ Add New Customer
+                        <button onclick="switchTab('daily')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            ← Back to Daily Entry
                         </button>
                     </div>
                 </div>
@@ -2612,6 +2492,96 @@
             closeEditEntryModal();
             window.refreshAllViews();
             showToast('✅ એન્ટ્રી સફળતાપૂર્વક સુધારાઈ (Edit) ગઈ!');
+        }
+
+        function openBackdateEntryModal(preselectCustId = '') {
+            if (customers.length === 0) {
+                showToast('પહેલા ગ્રાહક (Customer) ઉમેરો!', 'error');
+                switchTab('customers');
+                return;
+            }
+            const custSelect = document.getElementById('backdate-ent-customer');
+            if (custSelect) {
+                custSelect.innerHTML = '';
+                customers.forEach(c => {
+                    custSelect.innerHTML += `<option value="${c.id}">${c.custNo ? c.custNo + ' - ' : ''}${c.name}</option>`;
+                });
+                if (preselectCustId) custSelect.value = preselectCustId;
+            }
+
+            const dateEl = document.getElementById('backdate-ent-date');
+            if (dateEl && !dateEl.value) {
+                dateEl.value = getOffsetDateStr(1);
+            }
+            document.getElementById('backdate-ent-qty').value = '';
+            onBackdateCustomerOrTypeChange();
+
+            const modal = document.getElementById('backdate-entry-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeBackdateEntryModal() {
+            const modal = document.getElementById('backdate-entry-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function onBackdateCustomerOrTypeChange() {
+            const custId = document.getElementById('backdate-ent-customer')?.value;
+            const typeEl = document.getElementById('backdate-ent-type');
+            const cust = customers.find(c => c.id === custId);
+            if (cust && typeEl) {
+                if (cust.supplyType === 'LITRE' && typeEl.dataset.autoSet !== custId) {
+                    typeEl.value = 'LITRE';
+                } else if (cust.supplyType === 'JAR' && typeEl.dataset.autoSet !== custId) {
+                    typeEl.value = 'JAR';
+                }
+                typeEl.dataset.autoSet = custId;
+                const type = typeEl.value;
+                document.getElementById('backdate-ent-rate').value = type === 'JAR' ? (cust.rateJar || 0) : (cust.rateLitre || 0);
+            }
+            updateBackdateEntryPreview();
+        }
+
+        function updateBackdateEntryPreview() {
+            const qty = parseFloat(document.getElementById('backdate-ent-qty')?.value) || 0;
+            const rate = parseFloat(document.getElementById('backdate-ent-rate')?.value) || 0;
+            const prevEl = document.getElementById('backdate-ent-total-preview');
+            if (prevEl) prevEl.textContent = `₹${(qty * rate).toFixed(2)}`;
+        }
+
+        function saveBackdateEntry(e) {
+            e.preventDefault();
+            const customerId = document.getElementById('backdate-ent-customer')?.value;
+            const dateStr = document.getElementById('backdate-ent-date')?.value;
+            const type = document.getElementById('backdate-ent-type')?.value || 'JAR';
+            const qty = parseFloat(document.getElementById('backdate-ent-qty')?.value);
+            const rate = parseFloat(document.getElementById('backdate-ent-rate')?.value) || 0;
+
+            const cust = customers.find(c => c.id === customerId);
+            if (!cust || !dateStr || !qty || qty <= 0) {
+                showToast('કૃપા કરીને ગ્રાહક, તારીખ અને સાચો જથ્થો નાખો!', 'error');
+                return;
+            }
+
+            entries.push({
+                id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                customerId,
+                date: dateStr,
+                type,
+                qty,
+                rate
+            });
+
+            persistData();
+            closeBackdateEntryModal();
+            window.refreshAllViews();
+            showToast(`✅ ${cust.name} (${formatDisplayDate(dateStr)}): ${qty} ${type === 'JAR' ? 'Jar' : 'Litre'} એન્ટ્રી ઉમેરાઈ ગઈ!`);
         }
 
         function renderTodayEntriesTable() {
